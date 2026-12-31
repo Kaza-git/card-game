@@ -1,6 +1,6 @@
 /**
- * Catálogo de Cartas v2.4 — Espadachín del Umbral + La Tejedora de Pactos + Estados
- * Sincronizado con el Documento de Diseño v2.4 (Secciones 8, 10, 11, 12 y 13).
+ * Catálogo de Cartas v2.5 — Espadachín del Umbral + La Tejedora de Pactos + Estados
+ * Sincronizado con el Documento de Diseño v2.5 (Secciones 8, 10, 11, 12 y 13).
  */
 
 export const CARDS = {

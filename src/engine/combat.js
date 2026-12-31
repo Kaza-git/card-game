@@ -1,7 +1,7 @@
 /**
- * Motor de Combate Puro v2.4 — El Bosque de los Umbrales
+ * Motor de Combate Puro v2.5 — El Bosque de los Umbrales
  * - Insignia de Clase preequipada en ranura fija (Espada de Hierro Frío / Cáliz de Rocío)
- * - Estado Agrietada (>=50% Voluntad -> +1 daño enemigo; anulado por Anudar)
+ * - Olvido: una sílaba abierta y empezada que no golpeas en todo el turno pierde 4 de Voluntad (Anudar lo evita)
  * - Reloj de Estación (Jefe Final: +2 daño permanente cada ciclo de 3 turnos)
  * - Escudo de Glamour reactivo a la sílaba abierta con más Voluntad acumulada (ignora Anudadas)
  * - Dones al Sellar (se reciben también con Ley de Silencio / Cláusula de Silencio)
@@ -17,6 +17,8 @@ import { shuffle, formatDeckSummary } from './utils.js';
 export const MAX_COMPOSTURA = 40;
 export const MAX_EQUIP_SLOTS = 2;
 export const MAX_PACT_SLOTS = 2;
+export const OLVIDO_AMOUNT = 4;
+export const ESPADA_STAGGER = 3;
 
 export function createCombatState({
   heroId = 'espadachin',
@@ -46,6 +48,7 @@ export function createCombatState({
     lockedUntil: s.lockedUntil,
     veiled: false,
     knotted: false,
+    touched: false,
     effectId: s.effectId,
     desc: s.desc,
     donId: s.donId,
@@ -133,7 +136,7 @@ export function createCombatState({
 
   log(
     state,
-    `=== PLAYTEST v2.4: ${heroDef.name} (${heroDef.insignia.name}) vs ${enemyDef.name}${state.veilEnabled ? ' [Bajo el Velo]' : ''} ===`
+    `=== PLAYTEST v2.5: ${heroDef.name} (${heroDef.insignia.name}) vs ${enemyDef.name}${state.veilEnabled ? ' [Bajo el Velo]' : ''} ===`
   );
   log(state, `Mazo (${deckCardIds.length} cartas): ${formatDeckSummary(deckCardIds, CARDS)}`);
 
@@ -164,12 +167,19 @@ export function getOpenSyllables(state) {
   return state.syllables.filter((s) => !s.sealed && !s.locked);
 }
 
-export function isSyllableCracked(syl) {
-  return !syl.sealed && !syl.locked && !syl.knotted && syl.current >= Math.ceil(syl.max / 2);
+/** Sílaba que perderá Voluntad por Olvido si nada la golpea antes del próximo turno. */
+export function isFading(syl) {
+  return !syl.sealed && !syl.locked && !syl.knotted && !syl.touched && syl.current > 0;
 }
 
-export function getCrackedCount(state) {
-  return state.syllables.filter(isSyllableCracked).length;
+/** Olvido: se aplica tras el turno enemigo, antes de empezar el siguiente. */
+function applyOlvido(state) {
+  for (const s of state.syllables) {
+    if (!isFading(s)) continue;
+    const lost = Math.min(OLVIDO_AMOUNT, s.current);
+    s.current -= lost;
+    log(state, `  🍂 [Olvido] ${s.name} no fue golpeada: pierde ${lost} de Voluntad (${s.current}/${s.max}).`);
+  }
 }
 
 export function getSeasonClockBonus(state) {
@@ -193,14 +203,12 @@ export function getTablePermanentCount(state) {
 export function getCurrentIntent(state) {
   const enemyDef = ENEMIES[state.enemyId];
   const base = enemyDef.getIntent(Math.max(1, state.turn), getSealedCount(state));
-  const crackedBonus = getCrackedCount(state);
   const seasonClockBonus = getSeasonClockBonus(state);
-  const rawDamage = base.damage + crackedBonus + seasonClockBonus;
+  const rawDamage = base.damage + seasonClockBonus;
   const finalDamage = Math.max(0, rawDamage - state.enemyDamageReductionThisTurn);
   return {
     ...base,
     baseDamage: base.damage,
-    crackedBonus,
     seasonClockBonus,
     reduction: state.enemyDamageReductionThisTurn,
     damage: finalDamage
@@ -235,6 +243,7 @@ export function startTurn(state) {
   if (state.status !== 'active') return;
 
   if (state.turn > 0) {
+    applyOlvido(state);
     state.sealedLastTurn = state.sealedThisTurn > 0;
   }
 
@@ -255,7 +264,10 @@ export function startTurn(state) {
   state.queuedVigilias = [];
 
   for (const eq of state.equipment) eq.usedThisTurn = false;
-  for (const s of state.syllables) s.knotted = false;
+  for (const s of state.syllables) {
+    s.knotted = false;
+    s.touched = false;
+  }
 
   const clockBonus = getSeasonClockBonus(state);
   log(state, `
@@ -380,7 +392,7 @@ export function activateInsignia(state) {
 
   if (state.insignia.id === 'espada_hierro_frio') {
     state.insigniaEspadaActive = true;
-    log(state, '[Insignia] Espada de Hierro Frío -> +1 Voluntad al próximo ataque (roba 1 si sella).');
+    log(state, `[Insignia] Espada de Hierro Frío -> +1 Voluntad al próximo ataque (si sella: roba 1 y -${ESPADA_STAGGER} al daño enemigo).`);
   } else if (state.insignia.id === 'caliz_rocio') {
     state.calma += 2;
     if (state.turn >= 2 && !state.sealedLastTurn) {
@@ -659,7 +671,7 @@ export function playCard(state, uid, { targetIndex = null, replaceSlotUid = null
     state.calma += def.calma;
   }
 
-  // Si un ataque también prepara Vigilia (Tejido de Nombre v2.4)
+  // Si un ataque también prepara Vigilia (Tejido de Nombre v2.5)
   if (def.vigilia) {
     state.queuedVigilias.push({
       sourceId: def.id,
@@ -724,7 +736,7 @@ export function playCard(state, uid, { targetIndex = null, replaceSlotUid = null
     }
     if (def.knotsTarget) {
       targetSyl.knotted = true;
-      log(state, `  ↳ [Anudar] ${targetSyl.name} queda Anudada (no Agrietada y no recibe Escudo este turno).`);
+      log(state, `  ↳ [Anudar] ${targetSyl.name} queda Anudada (no sufre Olvido ni recibe Escudo este turno).`);
     }
     if (def.essenceOnEdge && targetSyl.current === targetSyl.max - 1) {
       state.essence += def.essenceOnEdge;
@@ -863,6 +875,8 @@ export function applyDamageToSyllable(
     log(state, `  ↳ [Velo Rasgado] ${syl.name} revelada: ${syl.desc} (${syl.donDesc})`);
   }
 
+  syl.touched = true;
+
   let rem = amount;
   if (syl.shield > 0) {
     const absorbed = Math.min(syl.shield, rem);
@@ -902,7 +916,8 @@ export function applyDamageToSyllable(
   log(state, `  ★ ¡SÍLABA SELLADA: ${syl.name}! (${sealedCount}/${totalSyllables})`);
 
   if (espadaDraw) {
-    log(state, '  ↳ [Espada de Hierro Frío] Sílaba sellada: robas 1 carta.');
+    state.enemyDamageReductionThisTurn += ESPADA_STAGGER;
+    log(state, `  ↳ [Espada de Hierro Frío] Sílaba sellada: robas 1 carta y el enemigo hace ${ESPADA_STAGGER} menos de daño este turno.`);
     drawCards(state, 1, true);
   }
   if (calmaOnSeal > 0 && sourceCardId) {
@@ -1244,8 +1259,7 @@ export function endTurn(state) {
   if (intent.damage > 0 && state.status === 'active') {
     const notes = [
       intent.seasonClockBonus > 0 ? `+${intent.seasonClockBonus} Reloj` : '',
-      intent.crackedBonus > 0 ? `+${intent.crackedBonus} Agrietadas` : '',
-      intent.reduction > 0 ? `-${intent.reduction} Reverencia` : ''
+      intent.reduction > 0 ? `-${intent.reduction} reducción` : ''
     ].filter(Boolean);
     const label = notes.length ? `${intent.name} (${notes.join(', ')})` : intent.name;
     damageResult = applyPlayerDamage(state, intent.damage, label, false);

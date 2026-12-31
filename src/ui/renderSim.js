@@ -92,8 +92,8 @@ export function renderSimulator(app) {
 
   return `
     <div class="panel">
-      <div class="section-eyebrow">SIMULADOR MONTE CARLO v2.4</div>
-      <p class="muted">Insignias preequipadas · Agrietada (+1) · Reloj de Estación · Vigilia de umbral compartido · Dones al Sellar.</p>
+      <div class="section-eyebrow">SIMULADOR MONTE CARLO v2.5</div>
+      <p class="muted">Insignias preequipadas · Olvido (−4) · Reloj de Estación · Vigilia de umbral compartido · Dones al Sellar.</p>
       <div class="enemy-pick-list">${enemyCards}</div>
 
       <div class="sim-controls-row">

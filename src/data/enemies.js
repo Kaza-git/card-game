@@ -1,5 +1,5 @@
 /**
- * Catálogo de Enemigos v2.4 — El Bosque de los Umbrales
+ * Catálogo de Enemigos v2.5 — El Bosque de los Umbrales
  * - El Señor de la Estación: 92 Voluntad (16/18/18/18/22) + Reloj de Estación (+2/ciclo de 3 turnos)
  * - Don de II. Cenit y III. Astas: +2 Voluntad a tu 1.er ataque de cada turno (resto del combate)
  * - Escudo de Glamour reactivo: sílaba abierta con más Voluntad acumulada (desempata mayor max)

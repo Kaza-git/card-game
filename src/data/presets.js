@@ -1,5 +1,5 @@
 /**
- * Mazos Predefinidos v2.4 — Espadachín del Umbral y La Tejedora de Pactos
+ * Mazos Predefinidos v2.5 — Espadachín del Umbral y La Tejedora de Pactos
  * (Las Insignias están preequipadas fuera del mazo; los iniciales tienen 10 cartas).
  */
 
@@ -134,7 +134,7 @@ export const PRESETS = {
   tej_hibrido: {
     id: 'tej_hibrido',
     hero: 'tejedora',
-    name: 'Híbrido Tejedora v2.4 (15)',
+    name: 'Híbrido Tejedora v2.5 (15)',
     tag: 'Final',
     isFinalPreset: true,
     cards: {

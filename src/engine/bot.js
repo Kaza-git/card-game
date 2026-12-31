@@ -1,7 +1,7 @@
 /**
- * Bot Táctico v2.4 & Simulador Monte Carlo — El Bosque de los Umbrales
+ * Bot Táctico v2.5 & Simulador Monte Carlo — El Bosque de los Umbrales
  * Pilota al Espadachín del Umbral y a La Tejedora de Pactos respetando
- * Bajo el Velo, Insignias, Agrietada (+1), Reloj de Estación, Anudar, Dones y Vigilia compartida.
+ * Bajo el Velo, Insignias, Olvido (-4), Reloj de Estación, Anudar, Dones y Vigilia compartida.
  */
 
 import { CARDS } from '../data/cards.js';
@@ -12,7 +12,6 @@ import {
   getSealedCount,
   getCurrentIntent,
   getVigiliaStatus,
-  isSyllableCracked,
   hasEquip,
   hasPact,
   computeAttackPreview,
@@ -29,6 +28,11 @@ import {
   endTurn
 } from './combat.js';
 
+/** Sílaba a la mitad o más: al bot le interesa rematarla. */
+function isHalfDone(syl) {
+  return !syl.sealed && !syl.locked && !syl.knotted && syl.current >= Math.ceil(syl.max / 2);
+}
+
 function scoreSyllableTarget(state, syl, { isPoke = false, isEdgeCard = false } = {}) {
   const open = getOpenSyllables(state);
   const isLast = open.length === 1 && getSealedCount(state) === state.syllables.length - 1;
@@ -36,7 +40,7 @@ function scoreSyllableTarget(state, syl, { isPoke = false, isEdgeCard = false } 
 
   if (isEdgeCard) {
     let sc = 40;
-    if (isSyllableCracked(syl)) sc += 60;
+    if (isHalfDone(syl)) sc += 60;
     const dist = syl.max - 1 - syl.current;
     if (dist > 0 && dist <= 5) sc += 45;
     if (syl.veiled) sc += 25;
@@ -97,7 +101,7 @@ function scoreSyllableTarget(state, syl, { isPoke = false, isEdgeCard = false } 
       score = 40;
   }
 
-  if (isSyllableCracked(syl)) score += 18;
+  if (isHalfDone(syl)) score += 18;
   score += syl.current * 2.5 - syl.shield * 2;
   return score;
 }
@@ -679,7 +683,7 @@ export function formatSimulationMarkdown(report, fogataEnabled = false) {
     .join(' ');
 
   const lines = [
-    `### 🤖 Simulación Monte Carlo v2.4 vs ${report.enemyName}${flags ? ' ' + flags : ''}`,
+    `### 🤖 Simulación Monte Carlo v2.5 vs ${report.enemyName}${flags ? ' ' + flags : ''}`,
     `*${report.totalRuns} partidas simuladas (${report.runsPerDeck} por mazo) en ${report.elapsedMs} ms*`,
     '',
     '| Mazo | Winrate | Turnos (Tot/Vic) | Compostura (Vic) | Pico Daño/T | 1.ª Sílaba (WR%) | Causa derrota |',

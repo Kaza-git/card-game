@@ -3,7 +3,8 @@ import { CARDS } from '../data/cards.js';
 import { ENEMIES, ENEMY_ORDER } from '../data/enemies.js';
 import {
   getCurrentIntent,
-  isSyllableCracked,
+  isFading,
+  OLVIDO_AMOUNT,
   getVigiliaStatus,
   computeAttackPreview,
   canActivateInsignia,
@@ -118,13 +119,13 @@ export function renderCombatBody(app) {
     .map((s) => {
       const pct = Math.min(100, Math.round((s.current / s.max) * 100));
       const isTarget = !s.sealed && !s.locked && st.selectedTarget === s.index;
-      const cracked = isSyllableCracked(s);
+      const fading = isFading(s);
       const cls = [
         'syllable-card',
         s.sealed ? 'sealed' : '',
         s.locked ? 'locked' : '',
         s.veiled && !s.sealed ? 'veiled' : '',
-        cracked ? 'cracked' : '',
+        fading ? 'fading' : '',
         s.knotted ? 'knotted' : '',
         isTarget ? 'targeted' : ''
       ]
@@ -133,7 +134,7 @@ export function renderCombatBody(app) {
 
       const statusBadges = [
         s.knotted ? '<span class="knot-badge">🪢 Anudada</span>' : '',
-        cracked ? '<span class="crack-badge">💢 +1</span>' : '',
+        fading ? `<span class="fade-badge" title="Olvido: si no la golpeas este turno, pierde Voluntad">🍂 −${Math.min(OLVIDO_AMOUNT, s.current)}</span>` : '',
         s.shield > 0 ? `<span class="glamour-badge">🛡+${s.shield}</span>` : ''
       ]
         .filter(Boolean)
@@ -258,8 +259,7 @@ export function renderCombatBody(app) {
 
   const mods = [
     intent.seasonClockBonus > 0 ? `+${intent.seasonClockBonus} Reloj` : '',
-    intent.crackedBonus > 0 ? `+${intent.crackedBonus} Agrietadas` : '',
-    intent.reduction > 0 ? `-${intent.reduction} Reverencia` : ''
+    intent.reduction > 0 ? `-${intent.reduction} reducción` : ''
   ].filter(Boolean);
   const intentDetails = `${intent.damage} daño${mods.length ? ` (${mods.join(', ')})` : ''}`;
 
