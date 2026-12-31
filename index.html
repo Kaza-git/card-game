@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>El Bosque de los Umbrales — Sandbox v2.4</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-icon">🌿</span>
+        <span class="brand-title">Bosque de los Umbrales <small>v2.4</small></span>
+      </div>
+      <nav id="app-tabs" class="app-tabs">
+        <button class="tab-btn" data-tab="deck">🛠️ Mazos</button>
+        <button class="tab-btn active" data-tab="combat">⚔️ Combate</button>
+        <button class="tab-btn" data-tab="sim">🤖 Simulador</button>
+      </nav>
+    </header>
+
+    <section id="app-hud" class="app-hud"></section>
+
+    <main id="app-main" class="app-main"></main>
+  </div>
+
+  <div id="app-modal"></div>
+  <div id="app-toast" class="toast"></div>
+
+  <script type="module" src="./src/ui/app.js"></script>
+</body>
+</html>

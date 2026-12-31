@@ -1,0 +1,382 @@
+import { PRESETS, FINAL_PRESETS_BY_HERO, expandDeckMap } from '../data/presets.js';
+import {
+  createCombatState,
+  activateInsignia,
+  activateEquipment,
+  offerCard,
+  playCard,
+  resolveDiscard,
+  resolvePerforarTarget,
+  resolveReplace,
+  cancelPendingReplace,
+  endTurn
+} from '../engine/combat.js';
+import {
+  runMonteCarlo,
+  runSingleBotGame,
+  formatSimulationMarkdown
+} from '../engine/bot.js';
+import { renderDeckBuilder } from './renderDeck.js';
+import { renderCombatHud, renderCombatBody, renderModal } from './renderCombat.js';
+import { renderSimulator } from './renderSim.js';
+
+const DEFAULT_PRESET_BY_HERO = {
+  espadachin: 'esp_hoja',
+  tejedora: 'tej_arquitecta'
+};
+
+const app = {
+  tab: 'combat', // 'deck' | 'combat' | 'sim'
+  heroId: 'tejedora',
+  activePresetId: 'tej_arquitecta',
+  deckMap: { ...PRESETS.tej_arquitecta.cards },
+  selectedEnemyId: 'jefe',
+  veilEnabled: true,
+  compactHand: true,
+  combat: null,
+  showLogModal: false,
+  toastTimer: null,
+  sim: {
+    enemyId: 'jefe',
+    runs: 1000,
+    veil: true,
+    fogata: false,
+    lastReport: null,
+    lastMarkdown: '',
+    inspectTitle: '',
+    inspectLog: ''
+  }
+};
+
+const elTabs = document.getElementById('app-tabs');
+const elHud = document.getElementById('app-hud');
+const elMain = document.getElementById('app-main');
+const elModal = document.getElementById('app-modal');
+const elToast = document.getElementById('app-toast');
+
+function showToast(msg) {
+  elToast.textContent = msg;
+  elToast.classList.add('visible');
+  clearTimeout(app.toastTimer);
+  app.toastTimer = setTimeout(() => elToast.classList.remove('visible'), 1900);
+}
+
+async function copyText(text, okMsg) {
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast(okMsg);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    showToast(okMsg);
+  }
+}
+
+function startNewCombat() {
+  const cardIds = expandDeckMap(app.deckMap, false);
+  if (cardIds.length < 6) {
+    showToast('Añade al menos 6 cartas al mazo.');
+    return;
+  }
+  app.combat = createCombatState({
+    heroId: app.heroId,
+    enemyId: app.selectedEnemyId,
+    deckCardIds: cardIds,
+    veilEnabled: app.veilEnabled,
+    recordLog: true
+  });
+  app.showLogModal = false;
+  render();
+}
+
+function render() {
+  for (const btn of elTabs.querySelectorAll('[data-tab]')) {
+    btn.classList.toggle('active', btn.dataset.tab === app.tab);
+  }
+
+  elHud.innerHTML = app.tab === 'combat' && app.combat ? renderCombatHud(app) : '';
+
+  if (app.tab === 'deck') {
+    elMain.innerHTML = renderDeckBuilder(app);
+  } else if (app.tab === 'combat') {
+    elMain.innerHTML = renderCombatBody(app);
+  } else {
+    elMain.innerHTML = renderSimulator(app);
+  }
+
+  elModal.innerHTML = renderModal(app);
+}
+
+document.addEventListener('click', (ev) => {
+  const tabBtn = ev.target.closest('[data-tab]');
+  if (tabBtn) {
+    app.tab = tabBtn.dataset.tab;
+    render();
+    return;
+  }
+
+  if (ev.target.closest('[data-stop="true"]') && !ev.target.closest('[data-action]')) {
+    return;
+  }
+
+  const target = ev.target.closest('[data-action]');
+  if (!target) return;
+
+  const action = target.dataset.action;
+
+  switch (action) {
+    case 'select-hero': {
+      const hid = target.dataset.hero;
+      if (hid && hid !== app.heroId) {
+        app.heroId = hid;
+        const defPreset = DEFAULT_PRESET_BY_HERO[hid];
+        app.activePresetId = defPreset;
+        app.deckMap = { ...PRESETS[defPreset].cards };
+        app.combat = null;
+        showToast(`Héroe cambiado: ${PRESETS[defPreset].name}`);
+        render();
+      }
+      break;
+    }
+    case 'load-preset': {
+      const pid = target.dataset.preset;
+      if (PRESETS[pid]) {
+        app.heroId = PRESETS[pid].hero;
+        app.activePresetId = pid;
+        app.deckMap = { ...PRESETS[pid].cards };
+        showToast(`Mazo cargado: ${PRESETS[pid].name}`);
+        render();
+      }
+      break;
+    }
+    case 'deck-inc': {
+      const cid = target.dataset.card;
+      app.deckMap[cid] = (app.deckMap[cid] || 0) + 1;
+      app.activePresetId = null;
+      render();
+      break;
+    }
+    case 'deck-dec': {
+      const cid = target.dataset.card;
+      if ((app.deckMap[cid] || 0) > 0) {
+        app.deckMap[cid] -= 1;
+        if (app.deckMap[cid] === 0) delete app.deckMap[cid];
+        app.activePresetId = null;
+        render();
+      }
+      break;
+    }
+    case 'start-combat-tab': {
+      app.tab = 'combat';
+      app.combat = null;
+      render();
+      break;
+    }
+
+    // === COMBATE ===
+    case 'choose-enemy': {
+      app.selectedEnemyId = target.dataset.enemy;
+      render();
+      break;
+    }
+    case 'begin-combat':
+    case 'restart-combat': {
+      startNewCombat();
+      break;
+    }
+    case 'pick-enemy': {
+      app.combat = null;
+      app.showLogModal = false;
+      render();
+      break;
+    }
+    case 'select-target': {
+      if (!app.combat) break;
+      const idx = Number(target.dataset.index);
+      const syl = app.combat.syllables[idx];
+      if (syl && !syl.sealed && !syl.locked) {
+        app.combat.selectedTarget = idx;
+        render();
+      }
+      break;
+    }
+    case 'activate-insignia': {
+      if (app.combat && activateInsignia(app.combat)) {
+        render();
+      }
+      break;
+    }
+    case 'activate-equip': {
+      if (app.combat && activateEquipment(app.combat, Number(target.dataset.uid))) {
+        render();
+      }
+      break;
+    }
+    case 'play-card': {
+      if (app.combat && playCard(app.combat, Number(target.dataset.uid))) {
+        render();
+      }
+      break;
+    }
+    case 'offer-card': {
+      if (app.combat && offerCard(app.combat, Number(target.dataset.uid))) {
+        render();
+      }
+      break;
+    }
+    case 'end-turn': {
+      if (app.combat && endTurn(app.combat)) {
+        elMain.scrollTop = 0;
+        render();
+      }
+      break;
+    }
+    case 'toggle-compact': {
+      app.compactHand = !app.compactHand;
+      render();
+      break;
+    }
+    case 'resolve-discard': {
+      if (app.combat && resolveDiscard(app.combat, Number(target.dataset.uid))) {
+        render();
+      }
+      break;
+    }
+    case 'resolve-perforar': {
+      if (app.combat && resolvePerforarTarget(app.combat, Number(target.dataset.index))) {
+        render();
+      }
+      break;
+    }
+    case 'resolve-replace': {
+      if (app.combat && resolveReplace(app.combat, Number(target.dataset.uid))) {
+        render();
+      }
+      break;
+    }
+    case 'cancel-replace': {
+      if (app.combat && cancelPendingReplace(app.combat)) {
+        render();
+      }
+      break;
+    }
+    case 'open-log': {
+      app.showLogModal = true;
+      render();
+      break;
+    }
+    case 'close-modal': {
+      app.showLogModal = false;
+      render();
+      break;
+    }
+    case 'copy-combat-log': {
+      if (app.combat) copyText(app.combat.logs.join('\n'), 'Log de combate copiado');
+      break;
+    }
+
+    // === SIMULADOR ===
+    case 'sim-enemy': {
+      app.sim.enemyId = target.dataset.enemy;
+      render();
+      break;
+    }
+    case 'sim-runs': {
+      app.sim.runs = Number(target.dataset.runs);
+      render();
+      break;
+    }
+    case 'sim-run-all': {
+      const ids = [...FINAL_PRESETS_BY_HERO.espadachin, ...FINAL_PRESETS_BY_HERO.tejedora];
+      const decks = ids.map((id) => ({
+        heroId: PRESETS[id].hero,
+        name: PRESETS[id].name,
+        cardIds: expandDeckMap(PRESETS[id].cards, app.sim.fogata)
+      }));
+      const report = runMonteCarlo({
+        enemyId: app.sim.enemyId,
+        decks,
+        runsPerDeck: app.sim.runs,
+        veilEnabled: app.sim.veil
+      });
+      app.sim.lastReport = report;
+      app.sim.lastMarkdown = formatSimulationMarkdown(report, app.sim.fogata);
+      render();
+      break;
+    }
+    case 'sim-run-hero': {
+      const hid = target.dataset.hero;
+      const ids = FINAL_PRESETS_BY_HERO[hid] || [];
+      const decks = ids.map((id) => ({
+        heroId: PRESETS[id].hero,
+        name: PRESETS[id].name,
+        cardIds: expandDeckMap(PRESETS[id].cards, app.sim.fogata)
+      }));
+      const report = runMonteCarlo({
+        enemyId: app.sim.enemyId,
+        decks,
+        runsPerDeck: app.sim.runs,
+        veilEnabled: app.sim.veil
+      });
+      app.sim.lastReport = report;
+      app.sim.lastMarkdown = formatSimulationMarkdown(report, app.sim.fogata);
+      render();
+      break;
+    }
+    case 'sim-run-current': {
+      const cardIds = expandDeckMap(app.deckMap, app.sim.fogata);
+      const report = runMonteCarlo({
+        enemyId: app.sim.enemyId,
+        decks: [{ heroId: app.heroId, name: `Mazo Actual (${cardIds.length})`, cardIds }],
+        runsPerDeck: app.sim.runs,
+        veilEnabled: app.sim.veil
+      });
+      app.sim.lastReport = report;
+      app.sim.lastMarkdown = formatSimulationMarkdown(report, app.sim.fogata);
+      render();
+      break;
+    }
+    case 'sim-inspect': {
+      const pid = target.dataset.preset;
+      const p = PRESETS[pid];
+      const st = runSingleBotGame({
+        heroId: p.hero,
+        enemyId: app.sim.enemyId,
+        deckCardIds: expandDeckMap(p.cards, app.sim.fogata),
+        veilEnabled: app.sim.veil,
+        recordLog: true
+      });
+      app.sim.inspectTitle = `${p.name} · ${st.status.toUpperCase()} T${st.turn}`;
+      app.sim.inspectLog = st.logs.join('\n');
+      render();
+      break;
+    }
+    case 'copy-sim-md': {
+      if (app.sim.lastMarkdown) copyText(app.sim.lastMarkdown, 'Tabla Markdown copiada');
+      break;
+    }
+    case 'copy-inspect-log': {
+      if (app.sim.inspectLog) copyText(app.sim.inspectLog, 'Log del bot copiado');
+      break;
+    }
+    default:
+      break;
+  }
+});
+
+document.addEventListener('change', (ev) => {
+  const action = ev.target.dataset.action;
+  if (action === 'toggle-veil') {
+    app.veilEnabled = ev.target.checked;
+  } else if (action === 'sim-toggle-veil') {
+    app.sim.veil = ev.target.checked;
+  } else if (action === 'sim-toggle-fogata') {
+    app.sim.fogata = ev.target.checked;
+  }
+});
+
+render();
