@@ -1,5 +1,5 @@
 /**
- * Mazos Predefinidos v2.5 — Espadachín del Umbral y La Tejedora de Pactos
+ * Mazos Predefinidos v2.6 — Tallanombres y La Tejedora de Pactos
  * (Las Insignias están preequipadas fuera del mazo; los iniciales tienen 10 cartas).
  */
 
@@ -8,7 +8,7 @@ export const PRESETS = {
   esp_starter: {
     id: 'esp_starter',
     hero: 'espadachin',
-    name: 'Inicial Espadachín (10)',
+    name: 'Inicial Tallanombres (10)',
     tag: 'Nodo 1',
     cards: {
       estocada: 4,
@@ -20,7 +20,7 @@ export const PRESETS = {
   esp_hoja: {
     id: 'esp_hoja',
     hero: 'espadachin',
-    name: 'Hoja Única Final (15)',
+    name: 'Trazo Único Final (15)',
     tag: 'Final',
     isFinalPreset: true,
     cards: {
@@ -40,7 +40,7 @@ export const PRESETS = {
   esp_aluvion: {
     id: 'esp_aluvion',
     hero: 'espadachin',
-    name: 'Aluvión Final Realista (15)',
+    name: 'Ráfaga Final Realista (15)',
     tag: 'Final',
     isFinalPreset: true,
     cards: {
@@ -58,7 +58,7 @@ export const PRESETS = {
   esp_good: {
     id: 'esp_good',
     hero: 'espadachin',
-    name: 'Good Cards Espadachín (15)',
+    name: 'Good Cards Tallanombres (15)',
     tag: 'Final',
     isFinalPreset: true,
     cards: {
@@ -134,7 +134,7 @@ export const PRESETS = {
   tej_hibrido: {
     id: 'tej_hibrido',
     hero: 'tejedora',
-    name: 'Híbrido Tejedora v2.5 (15)',
+    name: 'Híbrido Tejedora v2.6 (15)',
     tag: 'Final',
     isFinalPreset: true,
     cards: {

@@ -1,7 +1,7 @@
 /**
- * Motor de Combate Puro v2.5 — El Bosque de los Umbrales
- * - Insignia de Clase preequipada en ranura fija (Espada de Hierro Frío / Cáliz de Rocío)
- * - Olvido: una sílaba abierta y empezada que no golpeas en todo el turno pierde 4 de Voluntad (Anudar lo evita)
+ * Motor de Combate Puro v2.6 — El Bosque de los Umbrales
+ * - Insignia de Clase preequipada en ranura fija (Buril de Hierro Frío / Cáliz de Rocío)
+ * - Olvido: una sílaba abierta y empezada que no tocas en todo el turno pierde 4 de Voluntad (Anudar lo evita)
  * - Reloj de Estación (Jefe Final: +2 daño permanente cada ciclo de 3 turnos)
  * - Escudo de Glamour reactivo a la sílaba abierta con más Voluntad acumulada (ignora Anudadas)
  * - Dones al Sellar (se reciben también con Ley de Silencio / Cláusula de Silencio)
@@ -110,8 +110,8 @@ export function createCombatState({
 
     // Buffs de turno / combate
     insigniaEspadaActive: false,
-    nextAttackBonus: 0,          // Corte Fluido (+2), Don I. Espina (+2)
-    firstAttackBonus: 0,         // Don II. Cenit (+2), Don III. Astas (+2) al 1.er ataque/turno
+    nextAttackBonus: 0,          // Trazo Fluido (+2), Don I. Espina (+2)
+    firstAttackBonus: 0,         // Don II. Cenit (+2), Don III. Astas (+2) al 1.er trazo/turno
     doubleNextAttack: false,
     enemyDamageReductionThisTurn: 0,
 
@@ -136,7 +136,7 @@ export function createCombatState({
 
   log(
     state,
-    `=== PLAYTEST v2.5: ${heroDef.name} (${heroDef.insignia.name}) vs ${enemyDef.name}${state.veilEnabled ? ' [Bajo el Velo]' : ''} ===`
+    `=== PLAYTEST v2.6: ${heroDef.name} (${heroDef.insignia.name}) vs ${enemyDef.name}${state.veilEnabled ? ' [Bajo el Velo]' : ''} ===`
   );
   log(state, `Mazo (${deckCardIds.length} cartas): ${formatDeckSummary(deckCardIds, CARDS)}`);
 
@@ -167,7 +167,7 @@ export function getOpenSyllables(state) {
   return state.syllables.filter((s) => !s.sealed && !s.locked);
 }
 
-/** Sílaba que perderá Voluntad por Olvido si nada la golpea antes del próximo turno. */
+/** Sílaba que perderá Voluntad por Olvido si nada la toca antes del próximo turno. */
 export function isFading(syl) {
   return !syl.sealed && !syl.locked && !syl.knotted && !syl.touched && syl.current > 0;
 }
@@ -178,7 +178,7 @@ function applyOlvido(state) {
     if (!isFading(s)) continue;
     const lost = Math.min(OLVIDO_AMOUNT, s.current);
     s.current -= lost;
-    log(state, `  🍂 [Olvido] ${s.name} no fue golpeada: pierde ${lost} de Voluntad (${s.current}/${s.max}).`);
+    log(state, `  🍂 [Olvido] ${s.name} no fue tocada: pierde ${lost} de Voluntad (${s.current}/${s.max}).`);
   }
 }
 
@@ -392,7 +392,7 @@ export function activateInsignia(state) {
 
   if (state.insignia.id === 'espada_hierro_frio') {
     state.insigniaEspadaActive = true;
-    log(state, `[Insignia] Espada de Hierro Frío -> +1 Voluntad al próximo ataque (si sella: roba 1 y -${ESPADA_STAGGER} al daño enemigo).`);
+    log(state, `[Insignia] Buril de Hierro Frío -> +1 Voluntad al próximo trazo (si sella: roba 1 y -${ESPADA_STAGGER} al daño enemigo).`);
   } else if (state.insignia.id === 'caliz_rocio') {
     state.calma += 2;
     if (state.turn >= 2 && !state.sealedLastTurn) {
@@ -422,7 +422,7 @@ export function canPlayCard(state, uid) {
     return { ok: false, reason: `Ley: máx ${state.laws.maxCardsPerTurn} cartas/turno` };
   }
   if (def.subtype === 'ataque' && hasPact(state, 'pacto_filo') && state.attacksPlayedThisTurn >= 1) {
-    return { ok: false, reason: 'Pacto del Filo Único: máx 1 ataque/turno' };
+    return { ok: false, reason: 'Pacto del Trazo Único: máx 1 trazo/turno' };
   }
   return { ok: true };
 }
@@ -482,7 +482,7 @@ export function offerCard(state, uid) {
 
   if (def.offerEffect === 'next_attack_plus_2') {
     state.nextAttackBonus += 2;
-    log(state, '  ↳ Efecto Corte Fluido: próximo ataque gana +2 de Voluntad.');
+    log(state, '  ↳ Efecto Trazo Fluido: próximo trazo gana +2 de Voluntad.');
   } else if (def.offerEffect === 'draw_1') {
     log(state, `  ↳ Efecto ${def.name}: robas 1 carta.`);
     drawCards(state, 1, true);
@@ -558,7 +558,7 @@ export function playCard(state, uid, { targetIndex = null, replaceSlotUid = null
       state.doubleNextAttack = true;
       log(
         state,
-        `[Jugar] ${def.name} (Coste ${def.cost}) -> Próximo ataque inflige el DOBLE de Voluntad${def.exhaustOnPlay ? ' (Agotada)' : ''}.`
+        `[Jugar] ${def.name} (Coste ${def.cost}) -> Próximo trazo graba el DOBLE de Voluntad${def.exhaustOnPlay ? ' (Agotada)' : ''}.`
       );
       checkGuantelete(state);
       return true;
@@ -671,7 +671,7 @@ export function playCard(state, uid, { targetIndex = null, replaceSlotUid = null
     state.calma += def.calma;
   }
 
-  // Si un ataque también prepara Vigilia (Tejido de Nombre v2.5)
+  // Si un ataque también prepara Vigilia (Tejido de Nombre v2.6)
   if (def.vigilia) {
     state.queuedVigilias.push({
       sourceId: def.id,
@@ -702,7 +702,7 @@ export function playCard(state, uid, { targetIndex = null, replaceSlotUid = null
       if (res.sealed) sealedByThisCard += 1;
     }
     if (espadaWasActive && sealedByThisCard > 0 && state.status === 'active') {
-      log(state, '  ↳ [Espada de Hierro Frío] Sílaba sellada: robas 1 carta.');
+      log(state, '  ↳ [Buril de Hierro Frío] Sílaba sellada: robas 1 carta.');
       drawCards(state, 1, true);
     }
     return true;
@@ -712,7 +712,7 @@ export function playCard(state, uid, { targetIndex = null, replaceSlotUid = null
   const targetSyl = state.syllables[tIdx];
   log(
     state,
-    `[Jugar] ${def.name} (Coste ${def.cost}) -> ${damage} Voluntad${perforar ? ' (Perforar)' : ''}${def.cannotSeal ? ' (no sella)' : ''} a ${targetSyl.name}${def.calma ? ` (+${def.calma} Calma)` : ''}${def.vigilia ? ` · Vig(${def.vigilia.cost})` : ''}.`
+    `[Jugar] ${def.name} (Coste ${def.cost}) -> ${damage} Voluntad${perforar ? ' (Calar)' : ''}${def.cannotSeal ? ' (no sella)' : ''} a ${targetSyl.name}${def.calma ? ` (+${def.calma} Calma)` : ''}${def.vigilia ? ` · Vig(${def.vigilia.cost})` : ''}.`
   );
 
   if (def.drawOnPlay) {
@@ -791,7 +791,7 @@ function checkGuantelete(state) {
     hasEquip(state, 'guantelete')
   ) {
     state.guanteleteTriggeredThisTurn = true;
-    log(state, '  ↳ [Guantelete de Viento] 3.ª carta jugada: robas 1 carta.');
+    log(state, '  ↳ [Guante de Viento] 3.ª carta jugada: robas 1 carta.');
     drawCards(state, 1, true);
   }
 }
@@ -897,7 +897,7 @@ export function applyDamageToSyllable(
   const needed = syl.max - syl.current;
   if (rem < needed) {
     syl.current += rem;
-    const prefix = isOverflow ? '[Perforar/Rebote] ' : '';
+    const prefix = isOverflow ? '[Calar/Rebote] ' : '';
     log(state, `  ↳ ${prefix}${rem} Voluntad a ${syl.name} (${syl.current}/${syl.max}).`);
     return { sealed: false };
   }
@@ -917,7 +917,7 @@ export function applyDamageToSyllable(
 
   if (espadaDraw) {
     state.enemyDamageReductionThisTurn += ESPADA_STAGGER;
-    log(state, `  ↳ [Espada de Hierro Frío] Sílaba sellada: robas 1 carta y el enemigo hace ${ESPADA_STAGGER} menos de daño este turno.`);
+    log(state, `  ↳ [Buril de Hierro Frío] Sílaba sellada: robas 1 carta y el enemigo hace ${ESPADA_STAGGER} menos de daño este turno.`);
     drawCards(state, 1, true);
   }
   if (calmaOnSeal > 0 && sourceCardId) {
@@ -960,12 +960,12 @@ export function applyDamageToSyllable(
 
   if (overflow > 0) {
     if (!perforar) {
-      log(state, `  ↳ (${overflow} de Voluntad sobrante se pierde al no tener Perforar).`);
+      log(state, `  ↳ (${overflow} de Voluntad sobrante se pierde al no tener Calar).`);
       return { sealed: true };
     }
     const open = getOpenSyllables(state);
     if (open.length === 1) {
-      log(state, `  ↳ [Perforar] ${overflow} Voluntad sobrante pasa automáticamente a ${open[0].name}.`);
+      log(state, `  ↳ [Calar] ${overflow} Voluntad sobrante pasa automáticamente a ${open[0].name}.`);
       applyDamageToSyllable(state, open[0].index, overflow, {
         perforar: true,
         sourceCardId,
@@ -974,7 +974,7 @@ export function applyDamageToSyllable(
         isOverflow: true
       });
     } else if (open.length > 1) {
-      log(state, `  ↳ [Perforar] Sobran ${overflow} de Voluntad. Elige sílaba destino.`);
+      log(state, `  ↳ [Calar] Sobran ${overflow} de Voluntad. Elige sílaba destino.`);
       state.pending = { type: 'perforar', amount: overflow, sourceCardId };
     }
   }
@@ -986,7 +986,7 @@ function triggerSyllableDon(state, syl) {
   switch (syl.donId) {
     case 'don_next_atk_2':
       state.nextAttackBonus += 2;
-      log(state, `  🎁 [Don ${syl.name}] +2 Voluntad a tu próximo ataque este turno.`);
+      log(state, `  🎁 [Don ${syl.name}] +2 Voluntad a tu próximo trazo este turno.`);
       break;
     case 'don_essence_1':
       state.essence += 1;
@@ -1002,7 +1002,7 @@ function triggerSyllableDon(state, syl) {
       break;
     case 'don_first_atk_2':
       state.firstAttackBonus += 2;
-      log(state, `  🎁 [Don ${syl.name}] +2 Voluntad permanente a tu 1.er ataque cada turno (Total: +${state.firstAttackBonus}).`);
+      log(state, `  🎁 [Don ${syl.name}] +2 Voluntad permanente a tu 1.er trazo cada turno (Total: +${state.firstAttackBonus}).`);
       break;
     default:
       break;
@@ -1174,13 +1174,13 @@ export function endTurn(state) {
       } else if (v.type === 'pacto_espejo') {
         if (v.calma > 0) state.calma += v.calma;
         activeCounters.push(v);
-        log(state, `    ↳ ${v.name}: +${v.calma} Calma (Total: ${state.calma}) y contraataque preparado.`);
+        log(state, `    ↳ ${v.name}: +${v.calma} Calma (Total: ${state.calma}) y respuesta preparada.`);
       } else if (v.type === 'ley_reciprocidad') {
         reciprocidadDoubled = true;
-        log(state, `    ↳ ${v.name}: daño de Reciprocidad DUPLICADO este turno (6 Vol/evento).`);
+        log(state, `    ↳ ${v.name}: Voluntad de Reciprocidad DUPLICADA este turno (6 Vol/evento).`);
       } else {
         activeCounters.push(v);
-        log(state, `    ↳ ${v.name}: contraataque preparado.`);
+        log(state, `    ↳ ${v.name}: respuesta preparada.`);
       }
     }
   }
@@ -1290,7 +1290,7 @@ export function endTurn(state) {
         syl.shield -= cleaned;
         log(state, `  ↳ [Vigilia: ${v.name}] Limpia ${cleaned} Escudo en ${syl.name}.`);
       }
-      log(state, `  ↳ [Vigilia: ${v.name}] Inflige ${v.damage} Voluntad a ${syl.name}.`);
+      log(state, `  ↳ [Vigilia: ${v.name}] Graba ${v.damage} de Voluntad a ${syl.name}.`);
       applyDamageToSyllable(state, tIdx, v.damage, { isOverflow: true });
     }
   }

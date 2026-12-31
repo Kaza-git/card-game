@@ -75,7 +75,7 @@ export function renderSimulator(app) {
   const inspectorOptions = allFinalIds
     .map(
       (id) =>
-        `<button class="chip-btn" data-action="sim-inspect" data-preset="${id}">🔍 ${PRESETS[id].name.split(' ')[0]} (${PRESETS[id].hero === 'tejedora' ? '🪡' : '⚔️'})</button>`
+        `<button class="chip-btn" data-action="sim-inspect" data-preset="${id}">🔍 ${PRESETS[id].name.split(' ')[0]} (${PRESETS[id].hero === 'tejedora' ? '🪡' : '🪶'})</button>`
     )
     .join('');
 
@@ -92,7 +92,7 @@ export function renderSimulator(app) {
 
   return `
     <div class="panel">
-      <div class="section-eyebrow">SIMULADOR MONTE CARLO v2.5</div>
+      <div class="section-eyebrow">SIMULADOR MONTE CARLO v2.6</div>
       <p class="muted">Insignias preequipadas · Olvido (−4) · Reloj de Estación · Vigilia de umbral compartido · Dones al Sellar.</p>
       <div class="enemy-pick-list">${enemyCards}</div>
 
@@ -108,14 +108,14 @@ export function renderSimulator(app) {
         </label>
         <label class="toggle-row">
           <input type="checkbox" data-action="sim-toggle-fogata" ${app.sim.fogata ? 'checked' : ''} />
-          <span>🔥 Mejora Fogata (Afilar+ / Reflejo+ / Decreto+ / Espejo+ / Cascada+)</span>
+          <span>🔥 Mejora Fogata (Afilar+ / Viruta+ / Decreto+ / Espejo+ / Cascada+)</span>
         </label>
       </div>
 
       <div class="sim-btn-stack">
         <button class="btn-primary full-width" data-action="sim-run-all">▶ Simular TODOS (6 Mazos Finales)</button>
         <div class="sim-btn-pair">
-          <button class="btn-secondary" data-action="sim-run-hero" data-hero="espadachin">⚔️ 3 Espadachín</button>
+          <button class="btn-secondary" data-action="sim-run-hero" data-hero="espadachin">🪶 3 Tallanombres</button>
           <button class="btn-secondary" data-action="sim-run-hero" data-hero="tejedora">🪡 3 Tejedora</button>
         </div>
         <button class="btn-secondary full-width" data-action="sim-run-current">▶ Simular Mazo del Constructor</button>

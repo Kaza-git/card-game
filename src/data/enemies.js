@@ -1,7 +1,7 @@
 /**
- * Catálogo de Enemigos v2.5 — El Bosque de los Umbrales
+ * Catálogo de Enemigos v2.6 — El Bosque de los Umbrales
  * - El Señor de la Estación: 92 Voluntad (16/18/18/18/22) + Reloj de Estación (+2/ciclo de 3 turnos)
- * - Don de II. Cenit y III. Astas: +2 Voluntad a tu 1.er ataque de cada turno (resto del combate)
+ * - Don de II. Cenit y III. Astas: +2 Voluntad a tu 1.er trazo de cada turno (resto del combate)
  * - Escudo de Glamour reactivo: sílaba abierta con más Voluntad acumulada (desempata mayor max)
  */
 
@@ -23,7 +23,7 @@ export const ENEMIES = {
         effectId: 'damage_6',
         desc: '6 daño inmediato.',
         donId: 'don_next_atk_2',
-        donDesc: 'Don: +2 Vol al próx. ataque.'
+        donDesc: 'Don: +2 Vol al próx. trazo.'
       },
       {
         key: 'eco',
@@ -105,7 +105,7 @@ export const ENEMIES = {
         effectId: 'damage_8',
         desc: 'Cornada inmediata de 8 daño.',
         donId: 'don_first_atk_2',
-        donDesc: 'Don: +2 Vol al 1.er ataque/turno.'
+        donDesc: 'Don: +2 Vol al 1.er trazo/turno.'
       },
       {
         key: 'corona',
@@ -178,7 +178,7 @@ export const ENEMIES = {
         effectId: 'damage_10',
         desc: 'Llamarada Solar: 10 daño inmediato.',
         donId: 'don_first_atk_2',
-        donDesc: 'Don: +2 Vol al 1.er ataque/turno.'
+        donDesc: 'Don: +2 Vol al 1.er trazo/turno.'
       },
       {
         key: 'ocaso',

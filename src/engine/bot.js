@@ -1,6 +1,6 @@
 /**
- * Bot Táctico v2.5 & Simulador Monte Carlo — El Bosque de los Umbrales
- * Pilota al Espadachín del Umbral y a La Tejedora de Pactos respetando
+ * Bot Táctico v2.6 & Simulador Monte Carlo — El Bosque de los Umbrales
+ * Pilota al Tallanombres y a La Tejedora de Pactos respetando
  * Bajo el Velo, Insignias, Olvido (-4), Reloj de Estación, Anudar, Dones y Vigilia compartida.
  */
 
@@ -94,7 +94,7 @@ function scoreSyllableTarget(state, syl, { isPoke = false, isEdgeCard = false } 
       score = hasPact(state, 'pacto_filo') ? 60 : -55;
       break;
     case 'law_max2_cards':
-      // Evitar sellar IV. Corona antes de tiempo en mazos de spam/Aluvión
+      // Evitar sellar IV. Corona antes de tiempo en mazos de spam/Ráfaga
       score = hasPact(state, 'pacto_filo') ? 55 : -140;
       break;
     default:
@@ -129,7 +129,7 @@ function chooseBestTarget(state, attackDamage, perforar, { isPoke = false, isEdg
             s.effectId === 'damage_6' ? 6 :
             s.effectId === 'solsticio_rupture' ? 6 : 0;
           if (ruptDmg > 0 && state.hp + state.calma <= ruptDmg) sc -= 500;
-          // Evitar sellar IV. Corona (max 2 cartas) si quedan otras sílabas y no somos Filo Único
+          // Evitar sellar IV. Corona (max 2 cartas) si quedan otras sílabas y no somos Trazo Único
           if (s.effectId === 'law_max2_cards' && !hasPact(state, 'pacto_filo')) sc -= 220;
         }
         const waste = Math.max(0, attackDamage - effHp);
@@ -316,14 +316,14 @@ function playBotTurn(state) {
       continue;
     }
 
-    // 1) Reflejo de Hoja(+)
+    // 1) Viruta de Plata(+)
     const reflejo = state.hand.find((c) => c.id === 'reflejo_plus' || c.id === 'reflejo');
     if (reflejo && canOfferCard(state, reflejo.uid).ok) {
       offerCard(state, reflejo.uid);
       continue;
     }
 
-    // 2) Finta Veloz gratis (sin Pacto del Filo)
+    // 2) Apunte Veloz gratis (sin Pacto del Trazo)
     if (!hasPact(state, 'pacto_filo')) {
       const finta = state.hand.find((c) => c.id === 'finta_veloz' && canPlayCard(state, c.uid).ok);
       if (finta) {
@@ -439,7 +439,7 @@ function playBotTurn(state) {
       }
     }
 
-    // 8) Combo Hoja Única y ataques
+    // 8) Combo Trazo Único y ataques
     const canAttack = !(hasPact(state, 'pacto_filo') && state.attacksPlayedThisTurn >= 1);
     if (canAttack) {
       const afilar = state.hand.find((c) => c.id === 'afilar_plus' || c.id === 'afilar');
@@ -683,7 +683,7 @@ export function formatSimulationMarkdown(report, fogataEnabled = false) {
     .join(' ');
 
   const lines = [
-    `### 🤖 Simulación Monte Carlo v2.5 vs ${report.enemyName}${flags ? ' ' + flags : ''}`,
+    `### 🤖 Simulación Monte Carlo v2.6 vs ${report.enemyName}${flags ? ' ' + flags : ''}`,
     `*${report.totalRuns} partidas simuladas (${report.runsPerDeck} por mazo) en ${report.elapsedMs} ms*`,
     '',
     '| Mazo | Winrate | Turnos (Tot/Vic) | Compostura (Vic) | Pico Daño/T | 1.ª Sílaba (WR%) | Causa derrota |',

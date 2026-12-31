@@ -1,22 +1,22 @@
 /**
- * Catálogo de Héroes e Insignias de Clase v2.5 (Ranura propia, preequipadas desde Turno 1).
- * Sincronizado con el Documento de Diseño v2.5 (Secciones 6, 7, 10 y 12).
+ * Catálogo de Héroes e Insignias de Clase v2.6 (Ranura propia, preequipadas desde Turno 1).
+ * Sincronizado con el Documento de Diseño v2.6 (Secciones 6, 7, 10 y 12).
  */
 
 export const HEROES = {
   espadachin: {
     id: 'espadachin',
-    name: 'Espadachín del Umbral',
-    shortName: 'Espadachín',
-    icon: '⚔️',
-    tagline: 'Tempo, Perforar y cadenas de sellado.',
+    name: 'Tallanombres',
+    shortName: 'Tallanombres',
+    icon: '🪶',
+    tagline: 'Tempo, Calar y cadenas de sellado.',
     insignia: {
       id: 'espada_hierro_frio',
-      name: 'Espada de Hierro Frío',
-      icon: '🗡️',
+      name: 'Buril de Hierro Frío',
+      icon: '✒️',
       activatable: true,
-      activateLabel: '🗡️ Espada +1',
-      desc: 'Activar (0): +1 de Voluntad a tu próximo ataque este turno. Si ese ataque sella una sílaba, robas 1 carta y el enemigo hace 3 menos de daño este turno.'
+      activateLabel: '✒️ Buril +1',
+      desc: 'Activar (0): +1 de Voluntad a tu próximo trazo este turno. Si ese trazo sella una sílaba, robas 1 carta y el enemigo hace 3 menos de daño este turno.'
     }
   },
   tejedora: {

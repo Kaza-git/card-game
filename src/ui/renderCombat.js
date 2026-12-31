@@ -30,7 +30,7 @@ export function renderCombatHud(app) {
         : '✓ Cáliz'
       : insReady
       ? st.insignia.activateLabel
-      : '✓ Espada';
+      : '✓ Buril';
 
   const insigniaBtn = `
     <button class="hud-act-btn insignia ${insReady ? 'ready pulse' : 'used'}"
@@ -54,10 +54,10 @@ export function renderCombatHud(app) {
     .join('');
 
   const buffTags = [
-    st.insigniaEspadaActive ? '<span class="buff-pill">+1 Próx. Atq · Sella→Roba 1</span>' : '',
-    st.nextAttackBonus > 0 ? `<span class="buff-pill">+${st.nextAttackBonus} Próx. Atq</span>` : '',
-    st.firstAttackBonus > 0 ? `<span class="buff-pill">+${st.firstAttackBonus} 1.er Atq/T</span>` : '',
-    st.doubleNextAttack ? '<span class="buff-pill gold-pill">x2 Próx. Atq</span>' : '',
+    st.insigniaEspadaActive ? '<span class="buff-pill">+1 Próx. Trazo · Sella→Roba 1 y −3 daño</span>' : '',
+    st.nextAttackBonus > 0 ? `<span class="buff-pill">+${st.nextAttackBonus} Próx. Trazo</span>` : '',
+    st.firstAttackBonus > 0 ? `<span class="buff-pill">+${st.firstAttackBonus} 1.er Trazo/T</span>` : '',
+    st.doubleNextAttack ? '<span class="buff-pill gold-pill">x2 Próx. Trazo</span>' : '',
     intent.seasonClockBonus > 0 ? `<span class="buff-pill clock-pill">⏱️ Reloj +${intent.seasonClockBonus}</span>` : '',
     vig.totalCount > 0
       ? `<span class="buff-pill ${vig.readyCount === vig.totalCount ? 'vig-ready' : vig.readyCount > 0 ? 'gold-pill' : 'vig-short'}">🌙 Vigilia ${Math.min(st.essence, vig.maxThreshold)}/${vig.maxThreshold}✨ (${vig.readyCount}/${vig.totalCount})</span>`
@@ -134,7 +134,7 @@ export function renderCombatBody(app) {
 
       const statusBadges = [
         s.knotted ? '<span class="knot-badge">🪢 Anudada</span>' : '',
-        fading ? `<span class="fade-badge" title="Olvido: si no la golpeas este turno, pierde Voluntad">🍂 −${Math.min(OLVIDO_AMOUNT, s.current)}</span>` : '',
+        fading ? `<span class="fade-badge" title="Olvido: si no la tocas este turno, pierde Voluntad">🍂 −${Math.min(OLVIDO_AMOUNT, s.current)}</span>` : '',
         s.shield > 0 ? `<span class="glamour-badge">🛡+${s.shield}</span>` : ''
       ]
         .filter(Boolean)
@@ -145,7 +145,7 @@ export function renderCombatBody(app) {
         : s.locked
         ? `🔒 Bloqueada hasta sellar ${s.lockedUntil} sílabas.`
         : s.veiled
-        ? 'Bajo el Velo: golpea para revelar ruptura y Don.'
+        ? 'Bajo el Velo: tócala para revelar ruptura y Don.'
         : `${s.desc} <span class="don-inline">${s.donDesc}</span>`;
 
       return `
@@ -221,7 +221,7 @@ export function renderCombatBody(app) {
         } else if (def.vigilia) {
           valueTag = `${preview.damage} Vol · Vig(${def.vigilia.cost}): +${def.vigilia.calma}🛡`;
         } else {
-          valueTag = `${preview.damage} Vol${preview.perforar ? ' · Perf' : ''}${def.drawOnPlay ? ' · Roba 1' : ''}`;
+          valueTag = `${preview.damage} Vol${preview.perforar ? ' · Cala' : ''}${def.drawOnPlay ? ' · Roba 1' : ''}`;
         }
       } else if (def.calmaPerOffer) {
         valueTag = `+${st.offersThisTurn * def.calmaPerOffer} Calma (${st.offersThisTurn} ofr)`;
@@ -410,7 +410,7 @@ export function renderModal(app) {
     return `
       <div class="modal-backdrop">
         <div class="modal-card">
-          <h3>Perforar: redirige ${st.pending.amount} de Voluntad sobrante</h3>
+          <h3>Calar: redirige ${st.pending.amount} de Voluntad sobrante</h3>
           <div class="modal-choices">${items}</div>
         </div>
       </div>`;

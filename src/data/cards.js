@@ -1,6 +1,6 @@
 /**
- * Catálogo de Cartas v2.5 — Espadachín del Umbral + La Tejedora de Pactos + Estados
- * Sincronizado con el Documento de Diseño v2.5 (Secciones 8, 10, 11, 12 y 13).
+ * Catálogo de Cartas v2.6 — Tallanombres + La Tejedora de Pactos + Estados
+ * Sincronizado con el Documento de Diseño v2.6 (Secciones 8, 10, 11, 12 y 13).
  */
 
 export const CARDS = {
@@ -9,7 +9,7 @@ export const CARDS = {
   // =========================================================================
   estocada: {
     id: 'estocada',
-    name: 'Estocada de Hierro',
+    name: 'Muesca de Hierro',
     hero: 'espadachin',
     archetype: 'Básica',
     rarity: 'basica',
@@ -19,12 +19,12 @@ export const CARDS = {
     offer: 1,
     damage: 4,
     perforar: false,
-    desc: 'Inflige 4 de Voluntad.',
+    desc: 'Graba 4 de Voluntad.',
     short: '4 Vol'
   },
   paso_firme: {
     id: 'paso_firme',
-    name: 'Paso Firme',
+    name: 'Pulso Firme',
     hero: 'espadachin',
     archetype: 'Básica',
     rarity: 'basica',
@@ -38,7 +38,7 @@ export const CARDS = {
   },
   corte_fluido: {
     id: 'corte_fluido',
-    name: 'Corte Fluido',
+    name: 'Trazo Fluido',
     hero: 'espadachin',
     archetype: 'Básica',
     rarity: 'basica',
@@ -49,12 +49,12 @@ export const CARDS = {
     damage: 3,
     perforar: true,
     offerEffect: 'next_attack_plus_2',
-    desc: 'Inflige 3 de Voluntad con Perforar. Al ofrendarla: tu próximo ataque este turno gana +2 de Voluntad.',
-    short: '3 Vol (Perf) · Ofr: +2 próx.'
+    desc: 'Graba 3 de Voluntad con Calar. Al ofrendarla: tu próximo trazo este turno gana +2 de Voluntad.',
+    short: '3 Vol (Cala) · Ofr: +2 próx.'
   },
   tajo_umbral: {
     id: 'tajo_umbral',
-    name: 'Tajo de Umbral',
+    name: 'Surco del Umbral',
     hero: 'espadachin',
     archetype: 'Básica',
     rarity: 'basica',
@@ -65,8 +65,8 @@ export const CARDS = {
     offer: 0,
     damage: 7,
     perforar: true,
-    desc: 'Pesada (Ofrenda 0). Inflige 7 de Voluntad con Perforar.',
-    short: '7 Vol (Perf) · Pesada'
+    desc: 'Pesada (Ofrenda 0). Graba 7 de Voluntad con Calar.',
+    short: '7 Vol (Cala) · Pesada'
   },
 
   // =========================================================================
@@ -76,7 +76,7 @@ export const CARDS = {
     id: 'afilar',
     name: 'Afilar con Rocío',
     hero: 'espadachin',
-    archetype: 'Hoja Única',
+    archetype: 'Trazo Único',
     rarity: 'poco_comun',
     type: 'accion',
     subtype: 'habilidad',
@@ -84,42 +84,42 @@ export const CARDS = {
     offer: 1,
     exhaustOnPlay: true,
     upgradeTo: 'afilar_plus',
-    desc: 'Tu próximo ataque este turno inflige el doble de Voluntad. Agotar.',
-    short: 'x2 Próx. Atq · Agotar'
+    desc: 'Tu próximo trazo este turno graba el doble de Voluntad. Agotar.',
+    short: 'x2 Próx. Trazo · Agotar'
   },
   afilar_plus: {
     id: 'afilar_plus',
     name: 'Afilar con Rocío+',
     hero: 'espadachin',
-    archetype: 'Hoja Única',
+    archetype: 'Trazo Único',
     rarity: 'mejora',
     type: 'accion',
     subtype: 'habilidad',
     cost: 1,
     offer: 1,
     exhaustOnPlay: false,
-    desc: 'Mejora Fogata. Tu próximo ataque este turno inflige el doble de Voluntad. (No se Agota).',
-    short: 'x2 Próx. Atq (Persistente)'
+    desc: 'Mejora Fogata. Tu próximo trazo este turno graba el doble de Voluntad. (No se Agota).',
+    short: 'x2 Próx. Trazo (Persistente)'
   },
   vaina_espino: {
     id: 'vaina_espino',
-    name: 'Vaina de Espino',
+    name: 'Mango de Espino',
     hero: 'espadachin',
-    archetype: 'Hoja Única',
+    archetype: 'Trazo Único',
     rarity: 'poco_comun',
     type: 'equipo',
     cost: 2,
     offer: 2,
     offerExhausts: true,
     calmaOnPlay: 4,
-    desc: 'Al bajarla: ganas 4 de Calma. Pasiva: Tu primer ataque de cada turno gana +3 de Voluntad y Perforar.',
-    short: '+4 Calma · 1.er Atq +3 y Perf'
+    desc: 'Al bajarla: ganas 4 de Calma. Pasiva: Tu primer trazo de cada turno gana +3 de Voluntad y Calar.',
+    short: '+4 Calma · 1.er Trazo +3 y Cala'
   },
   sentencia: {
     id: 'sentencia',
-    name: 'Sentencia del Umbral',
+    name: 'Última Palabra',
     hero: 'espadachin',
-    archetype: 'Hoja Única',
+    archetype: 'Trazo Único',
     rarity: 'rara',
     type: 'accion',
     subtype: 'ataque',
@@ -129,21 +129,21 @@ export const CARDS = {
     damage: 12,
     perforar: true,
     calmaOnSeal: 6,
-    desc: 'Pesada (Ofrenda 0). Inflige 12 de Voluntad con Perforar. Si sella una sílaba, ganas 6 de Calma.',
-    short: '12 Vol (Perf) · Sella→+6 Calma'
+    desc: 'Pesada (Ofrenda 0). Graba 12 de Voluntad con Calar. Si sella una sílaba, ganas 6 de Calma.',
+    short: '12 Vol (Cala) · Sella→+6 Calma'
   },
   pacto_filo: {
     id: 'pacto_filo',
-    name: 'Pacto del Filo Único',
+    name: 'Pacto del Trazo Único',
     hero: 'espadachin',
-    archetype: 'Hoja Única',
+    archetype: 'Trazo Único',
     rarity: 'poco_comun',
     type: 'pacto',
     cost: 2,
     offer: 2,
     offerExhausts: true,
-    desc: 'Ley: Solo puedes jugar 1 ataque por turno, pero tus ataques infligen +5 de Voluntad y ganan Perforar.',
-    short: 'Máx 1 Atq/T · +5 Vol y Perf'
+    desc: 'Ley: Solo puedes jugar 1 trazo por turno, pero tus trazos graban +5 de Voluntad y ganan Calar.',
+    short: 'Máx 1 Trazo/T · +5 Vol y Cala'
   },
 
   // =========================================================================
@@ -151,9 +151,9 @@ export const CARDS = {
   // =========================================================================
   finta_veloz: {
     id: 'finta_veloz',
-    name: 'Finta Veloz',
+    name: 'Apunte Veloz',
     hero: 'espadachin',
-    archetype: 'Aluvión',
+    archetype: 'Ráfaga',
     rarity: 'poco_comun',
     type: 'accion',
     subtype: 'ataque',
@@ -162,14 +162,14 @@ export const CARDS = {
     damage: 2,
     drawOnPlay: 1,
     perforar: false,
-    desc: 'Inflige 2 de Voluntad y roba 1 carta.',
+    desc: 'Graba 2 de Voluntad y roba 1 carta.',
     short: '2 Vol · Roba 1'
   },
   reflejo: {
     id: 'reflejo',
-    name: 'Reflejo de Hoja',
+    name: 'Viruta de Plata',
     hero: 'espadachin',
-    archetype: 'Aluvión',
+    archetype: 'Ráfaga',
     rarity: 'rara',
     type: 'accion',
     subtype: 'ataque',
@@ -179,14 +179,14 @@ export const CARDS = {
     offerEffect: 'draw_1',
     damage: 3,
     upgradeTo: 'reflejo_plus',
-    desc: 'Inflige 3 de Voluntad. Al ofrendarla: robas 1 carta y esta carta se Agota.',
+    desc: 'Graba 3 de Voluntad. Al ofrendarla: robas 1 carta y esta carta se Agota.',
     short: '3 Vol · Ofr: Roba 1 (Agota)'
   },
   reflejo_plus: {
     id: 'reflejo_plus',
-    name: 'Reflejo de Hoja+',
+    name: 'Viruta de Plata+',
     hero: 'espadachin',
-    archetype: 'Aluvión',
+    archetype: 'Ráfaga',
     rarity: 'mejora',
     type: 'accion',
     subtype: 'ataque',
@@ -195,28 +195,28 @@ export const CARDS = {
     offerExhausts: false,
     offerEffect: 'draw_1',
     damage: 3,
-    desc: 'Mejora Fogata. Inflige 3 de Voluntad. Al ofrendarla: robas 1 carta. (No se Agota).',
+    desc: 'Mejora Fogata. Graba 3 de Voluntad. Al ofrendarla: robas 1 carta. (No se Agota).',
     short: '3 Vol · Ofr: Roba 1'
   },
   danza_cuchillas: {
     id: 'danza_cuchillas',
-    name: 'Danza de Cuchillas',
+    name: 'Danza de Buriles',
     hero: 'espadachin',
-    archetype: 'Aluvión',
+    archetype: 'Ráfaga',
     rarity: 'poco_comun',
     type: 'accion',
     subtype: 'ataque',
     cost: 1,
     offer: 1,
     damagePerAttack: 3,
-    desc: 'Inflige 3 de Voluntad por cada ataque jugado este turno (incluido este).',
-    short: '3 Vol × Atq jugados'
+    desc: 'Graba 3 de Voluntad por cada trazo jugado este turno (incluido este).',
+    short: '3 Vol × Trazos jugados'
   },
   guantelete: {
     id: 'guantelete',
-    name: 'Guantelete de Viento',
+    name: 'Guante de Viento',
     hero: 'espadachin',
-    archetype: 'Aluvión',
+    archetype: 'Ráfaga',
     rarity: 'poco_comun',
     type: 'equipo',
     cost: 2,
@@ -260,7 +260,7 @@ export const CARDS = {
   },
   paso_sombras: {
     id: 'paso_sombras',
-    name: 'Paso Entre Sombras',
+    name: 'Boceto entre Sombras',
     hero: 'espadachin',
     archetype: 'Soporte / Ramp',
     rarity: 'comun',
@@ -303,7 +303,7 @@ export const CARDS = {
     damage: 3,
     splashDamage: 1,
     soloBonus: 1,
-    desc: 'Inflige 3 de Voluntad al objetivo y 1 a otra sílaba abierta (si solo queda 1, inflige 4).',
+    desc: 'Graba 3 de Voluntad al objetivo y 1 a otra sílaba abierta (si solo queda 1, graba 4).',
     short: '3 Vol + 1 otra (4 si sola)'
   },
   velo_cortesia: {
@@ -335,7 +335,7 @@ export const CARDS = {
     cannotSeal: true,
     knotsTarget: true,
     essenceOnEdge: 1,
-    desc: 'Inflige 5 de Voluntad (no puede sellar; deja a 1) y Anuda la sílaba. Si la deja a 1 punto, ganas +1 de Esencia.',
+    desc: 'Graba 5 de Voluntad (no puede sellar; deja a 1) y Anuda la sílaba. Si la deja a 1 punto, ganas +1 de Esencia.',
     short: '5 Vol (no sella) · Anuda · 1→+1✨'
   },
   espejo_etiqueta: {
@@ -366,7 +366,7 @@ export const CARDS = {
     cost: 2,
     offer: 0,
     damage: 5,
-    desc: 'Pesada (Ofrenda 0). Inflige 5 de Voluntad a TODAS las sílabas abiertas.',
+    desc: 'Pesada (Ofrenda 0). Graba 5 de Voluntad a TODAS las sílabas abiertas.',
     short: '5 Vol a TODAS · Pesada'
   },
 
@@ -386,7 +386,7 @@ export const CARDS = {
     damage: 6,
     damagePerTablePermanent: 2,
     vigilia: { cost: 1, type: 'tejido_nombre', calma: 4 },
-    desc: 'Inflige 6 de Voluntad (+2 extra por cada Equipo o Pacto en mesa). Vigilia (1): Ganas 4 de Calma al final del turno.',
+    desc: 'Graba 6 de Voluntad (+2 extra por cada Equipo o Pacto en mesa). Vigilia (1): Ganas 4 de Calma al final del turno.',
     short: '6 Vol (+2×Perm) · Vig(1): +4🛡'
   },
   reloj_rocio: {
@@ -432,7 +432,7 @@ export const CARDS = {
     damage: 9,
     calmaPerSealedHit: 4,
     upgradeTo: 'decreto_corte_plus',
-    desc: 'Pesada (Ofrenda 0). Inflige 9 de Voluntad a TODAS las sílabas abiertas. Ganas 4 de Calma por cada sílaba que selle.',
+    desc: 'Pesada (Ofrenda 0). Graba 9 de Voluntad a TODAS las sílabas abiertas. Ganas 4 de Calma por cada sílaba que selle.',
     short: '9 Vol TODAS · +4🛡/sellada'
   },
   decreto_corte_plus: {
@@ -449,7 +449,7 @@ export const CARDS = {
     offer: 0,
     damage: 9,
     calmaPerSealedHit: 4,
-    desc: 'Mejora Fogata (Coste 3). Inflige 9 de Voluntad a TODAS las sílabas abiertas. Ganas 4 de Calma por cada sílaba que selle.',
+    desc: 'Mejora Fogata (Coste 3). Graba 9 de Voluntad a TODAS las sílabas abiertas. Ganas 4 de Calma por cada sílaba que selle.',
     short: '9 Vol TODAS (C:3) · +4🛡/sellada'
   },
 
@@ -468,7 +468,7 @@ export const CARDS = {
     offer: 1,
     calma: 4,
     vigilia: { cost: 1, type: 'postura_espejo', max: 10 },
-    desc: 'Ganas 4 de Calma. Vigilia (1): Cuando el enemigo ataque, infliges Voluntad a tu objetivo igual al daño bloqueado (máx. 10).',
+    desc: 'Ganas 4 de Calma. Vigilia (1): Cuando el enemigo ataque, grabas Voluntad a tu objetivo igual al daño bloqueado (máx. 10).',
     short: '+4 Calma · Vig(1): daño bloq (máx 10)'
   },
   pacto_espejo: {
@@ -483,7 +483,7 @@ export const CARDS = {
     offerExhausts: true,
     upgradeTo: 'pacto_espejo_plus',
     vigilia: { cost: 1, type: 'pacto_espejo', calma: 2, damage: 6, stripShield: 0 },
-    desc: 'Pasiva — Vigilia (1): Al fin de turno, ganas 2 de Calma e infliges 6 de Voluntad al objetivo cuando el enemigo actúe.',
+    desc: 'Pasiva — Vigilia (1): Al fin de turno, ganas 2 de Calma y grabas 6 de Voluntad al objetivo cuando el enemigo actúe.',
     short: 'Vig(1): +2🛡 y 6 Vol al actuar'
   },
   pacto_espejo_plus: {
@@ -497,7 +497,7 @@ export const CARDS = {
     offer: 2,
     offerExhausts: true,
     vigilia: { cost: 1, type: 'pacto_espejo', calma: 2, damage: 8, stripShield: 4 },
-    desc: 'Mejora Fogata. Pasiva — Vigilia (1): Al fin de turno, ganas 2 de Calma, limpia 4 de Escudo e infliges 8 de Voluntad al objetivo cuando el enemigo actúe.',
+    desc: 'Mejora Fogata. Pasiva — Vigilia (1): Al fin de turno, ganas 2 de Calma, limpia 4 de Escudo y grabas 8 de Voluntad al objetivo cuando el enemigo actúe.',
     short: 'Vig(1): +2🛡, -4 Esc y 8 Vol'
   },
   reverencia_helada: {
@@ -528,7 +528,7 @@ export const CARDS = {
     offerExhausts: true,
     passiveDamage: 3,
     vigilia: { cost: 2, type: 'ley_reciprocidad' },
-    desc: 'Pasiva: Cada vez que el enemigo te ataque, gane Escudo o baraje un Despiste, infliges 3 de Voluntad al objetivo. Vigilia (2): Duplica ese daño este turno (6 Vol por evento).',
+    desc: 'Pasiva: Cada vez que el enemigo te ataque, gane Escudo o baraje un Despiste, grabas 3 de Voluntad al objetivo. Vigilia (2): Duplica esa Voluntad este turno (6 Vol por evento).',
     short: 'Pasiva: 3 Vol/evento · Vig(2): x2'
   },
 
@@ -550,7 +550,7 @@ export const CARDS = {
     cannotSeal: true,
     knotsTarget: true,
     revealsVeil: true,
-    desc: 'Inflige 4 de Voluntad (no puede sellar; deja a 1), Anuda la sílaba, revela su efecto si está Bajo el Velo y ganas 3 de Calma.',
+    desc: 'Graba 4 de Voluntad (no puede sellar; deja a 1), Anuda la sílaba, revela su efecto si está Bajo el Velo y ganas 3 de Calma.',
     short: '4 Vol (no sella) · Anuda · +3🛡'
   },
   archivo_nombres: {
@@ -593,7 +593,7 @@ export const CARDS = {
     damage: 6,
     cascadeDamage: 6,
     upgradeTo: 'cierre_cascada_plus',
-    desc: 'Inflige 6 de Voluntad. Si sella la sílaba, inflige 6 de Voluntad a otra sílaba abierta (se repite mientras siga sellando).',
+    desc: 'Graba 6 de Voluntad. Si sella la sílaba, graba 6 de Voluntad a otra sílaba abierta (se repite mientras siga sellando).',
     short: '6 Vol · Sella→6 Vol en cadena'
   },
   cierre_cascada_plus: {
@@ -608,7 +608,7 @@ export const CARDS = {
     offer: 1,
     damage: 6,
     cascadeDamage: 6,
-    desc: 'Mejora Fogata (Coste 1). Inflige 6 de Voluntad. Si sella la sílaba, inflige 6 de Voluntad a otra sílaba abierta (se repite mientras siga sellando).',
+    desc: 'Mejora Fogata (Coste 1). Graba 6 de Voluntad. Si sella la sílaba, graba 6 de Voluntad a otra sílaba abierta (se repite mientras siga sellando).',
     short: '6 Vol (C:1) · Sella→6 Vol cadena'
   },
 
@@ -650,7 +650,7 @@ export function getHeroCardIds(heroId) {
 }
 
 export const HERO_ARCHETYPE_GROUPS = {
-  espadachin: ['Básica', 'Hoja Única', 'Aluvión', 'Soporte / Ramp'],
+  espadachin: ['Básica', 'Trazo Único', 'Ráfaga', 'Soporte / Ramp'],
   tejedora: ['Básica', 'Arquitecta', 'Espejo', 'Soporte']
 };
 

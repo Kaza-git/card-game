@@ -1,5 +1,27 @@
 # Cambios
 
+## v2.6
+
+El Espadachín del Umbral pasa a ser el **Tallanombres**. Solo cambian textos: ningún efecto, coste ni número es distinto.
+
+### Nombres
+- Espada de Hierro Frío → Buril de Hierro Frío
+- Hoja Única → Trazo Único · Aluvión de Acero → Ráfaga de Trazos
+- Estocada de Hierro → Muesca de Hierro · Paso Firme → Pulso Firme
+- Corte Fluido → Trazo Fluido · Tajo de Umbral → Surco del Umbral
+- Vaina de Espino → Mango de Espino · Sentencia del Umbral → Última Palabra
+- Pacto del Filo Único → Pacto del Trazo Único · Finta Veloz → Apunte Veloz
+- Reflejo de Hoja → Viruta de Plata · Danza de Cuchillas → Danza de Buriles
+- Guantelete de Viento → Guante de Viento · Paso Entre Sombras → Boceto entre Sombras
+
+### Palabras de reglas (todos los héroes)
+- «Inflige X de Voluntad» → «Graba X de Voluntad»
+- «Ataque» del jugador → «trazo». El enemigo sigue atacando.
+- «Perforar» → «Calar»
+- «Golpear» una sílaba → «tocarla» (Olvido)
+
+Los identificadores internos del código (`espadachin`, `estocada`, `perforar`...) no cambian.
+
 ## v2.5
 
 ### Reglas
@@ -16,9 +38,8 @@
 - Los saltos de línea rotos del zip v2.4 impedían arrancar la web y el simulador.
 
 ## Pendiente
-- Renombrar las cartas del Espadachín, o la clase entera, para que sellar no parezca hacer daño.
 - Cláusula de Silencio no se Agota si la sílaba se sella durante el turno enemigo.
 - Los Dones de Esencia, Calma y próximo ataque se pierden si la sílaba se sella durante el turno enemigo.
 - Decidir con cuánta Compostura se llega al jefe y ajustar su dificultad con ese dato.
 - Decidir si las recompensas favorecen el arquetipo que el jugador va montando.
-- Revisar al Ciervo con el mazo inicial del Espadachín.
+- Revisar al Ciervo con el mazo inicial del Tallanombres.
