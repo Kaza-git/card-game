@@ -92,6 +92,7 @@ export function ensureCard(id) {
   const text = `Si sella una sílaba, ${CARVE_TEXT[syl.donId]}.`;
   CARDS[id] = {
     ...base,
+    id, // sin esto el motor calcula el daño con la carta sin tallar
     generated: true,
     name: `${base.name} ✎${cleanName(syl.name)}`,
     carve: { name: cleanName(syl.name), donId: syl.donId, bonus: CARVE_BONUS },
@@ -116,7 +117,7 @@ export function getNameReward(heroId, enemyId, sylKey) {
       type: 'carve',
       title: `Tallar ${cleanName(syl.name)}`,
       desc: `Elige un trazo de tu mazo. Graba +${CARVE_BONUS} y, cuando selle una sílaba, ${CARVE_TEXT[syl.donId]}.`,
-      short: `Tallar un trazo: +${CARVE_BONUS} y, si sella, ${CARVE_TEXT[syl.donId]}`
+      short: `podrás tallarla en un trazo de tu mazo. Ese trazo graba +${CARVE_BONUS} y, cuando selle, ${CARVE_TEXT[syl.donId]}`
     };
   }
   if (heroId === 'tejedora') {

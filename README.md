@@ -1,4 +1,4 @@
-# El Bosque de los Umbrales — Sandbox v2.8 & Simulador Monte Carlo
+# El Bosque de los Umbrales — Sandbox v2.8.1 & Simulador Monte Carlo
 
 Prototipo web modular (ES Modules nativos, cero dependencias) y simulador Monte Carlo para **El Bosque de los Umbrales**, sincronizado con el **Documento de Diseño v2.8**:
 
@@ -24,7 +24,8 @@ bosque-de-los-umbrales-v2.8/
 ├── styles.css               # Tema Fey luminoso + layout responsive
 ├── scripts/
 │   ├── simulate.mjs         # Ejecutor Monte Carlo desde terminal (Node.js)
-│   └── simulate-run.mjs     # Simula expediciones completas
+│   ├── simulate-run.mjs     # Simula expediciones completas
+│   └── test-tallas.mjs      # Comprueba que cada talla graba +3
 └── src/
     ├── data/
     │   ├── heroes.js        # Héroes e Insignias de Clase preequipadas

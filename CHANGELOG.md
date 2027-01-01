@@ -1,5 +1,12 @@
 # Cambios
 
+## v2.8.1
+
+- **Arreglado:** los trazos tallados no sumaban su +3 (el Don tallado sí funcionaba). `node scripts/test-tallas.mjs` lo comprueba en todas las combinaciones.
+- El jefe de la expedición con el Tallanombres sube del 55 % al 65 % de su Voluntad. Con el +3 activo, el bot completa el 44 % de las expediciones (300 partidas). Con el fallo y el jefe al 55 % completaba el 24 %.
+- Con el +3, elegir carta o Nombre rinde parecido: 44 % y 49 %.
+- Texto más claro de la talla durante el combate.
+
 ## v2.8
 
 ### Expedición de prueba (pestaña nueva)

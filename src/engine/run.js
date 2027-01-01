@@ -12,7 +12,7 @@ import { shuffle } from './utils.js';
  * Voluntad del jefe en la expedición. Se calibró con mazos de 15 cartas y aquí se llega
  * con 12-14, así que es provisional y cambia por héroe hasta equilibrar los iniciales.
  */
-export const RUN_BOSS_SCALE = { espadachin: 0.55, tejedora: 1, rastreanombres: 0.85 };
+export const RUN_BOSS_SCALE = { espadachin: 0.65, tejedora: 1, rastreanombres: 0.85 };
 export const FOGATA_HEAL = 12;
 export const KEEP_NAME_HEAL = 6;
 const SOMBRA_LOSS = 6;
