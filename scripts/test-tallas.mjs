@@ -1,7 +1,7 @@
-// Comprueba que cada trazo tallado graba de verdad +3 respecto al original.
+// Comprueba que cada trazo tallado graba lo que dice: +3 las mayores y +1 las menores.
 import { CARDS } from '../src/data/cards.js';
 import { ENEMIES } from '../src/data/enemies.js';
-import { CARVE_BONUS, canCarve, carveCard } from '../src/data/names.js';
+import { CARVE_BONUS, MINOR_CARVE_BONUS, canCarve, carveCard } from '../src/data/names.js';
 import { createCombatState, playCard, startTurn } from '../src/engine/combat.js';
 
 function firstHit(cardId) {
@@ -18,9 +18,15 @@ let bad = 0, n = 0;
 for (const id of Object.keys(CARDS).filter((c) => !CARDS[c].generated && canCarve(c))) {
   for (const enemyId of ['zorro', 'urraca', 'ciervo']) {
     for (const syl of ENEMIES[enemyId].syllables) {
-      const a = firstHit(id), b = firstHit(carveCard(id, enemyId, syl.key));
-      n++;
-      if (b - a !== CARVE_BONUS) { bad++; console.log(`MAL ${id} ~ ${enemyId}.${syl.key}: ${a} -> ${b}`); }
+      for (const paid of [false, true]) {
+        const carved = carveCard(id, enemyId, syl.key, paid);
+        const want = paid || enemyId === 'ciervo' ? CARVE_BONUS : MINOR_CARVE_BONUS;
+        const a = firstHit(id), b = firstHit(carved);
+        n++;
+        // La mayor puede sustituir a la menor; nada sustituye a la mayor
+        const ok = b - a === want && !canCarve(carved) && canCarve(carved, true) === (want === MINOR_CARVE_BONUS);
+        if (!ok) { bad++; console.log(`MAL ${carved}: ${a} -> ${b}`); }
+      }
     }
   }
 }

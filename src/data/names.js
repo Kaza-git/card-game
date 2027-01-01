@@ -8,7 +8,15 @@ import { CARDS } from './cards.js';
 import { ENEMIES } from './enemies.js';
 
 // ---------- Tallanombres ----------
-export const CARVE_BONUS = 3;
+export const CARVE_BONUS = 3; // talla mayor: élites y «Otra voz»
+export const MINOR_CARVE_BONUS = 1; // talla menor: combates normales
+const ELITES = new Set(['ciervo']);
+
+/** Las criaturas normales dan tallas menores, salvo la sílaba que pagas con tu Nombre. */
+export function isMajorCarve(enemyId, paid = false) {
+  return paid || ELITES.has(enemyId);
+}
+
 const CARVE_TEXT = {
   don_next_atk_2: '+2 a tu próximo trazo este turno',
   don_essence_1: '+1 de Esencia',
@@ -78,46 +86,52 @@ export function cleanName(name) {
 }
 
 // ---------- Cartas talladas ----------
-// Su id es "<carta>~<enemigo>.<sílaba>", así que se puede guardar y reconstruir.
-export function carveCard(cardId, enemyId, sylKey) {
-  return ensureCard(`${cardId.split('~')[0]}~${enemyId}.${sylKey}`);
+// Su id es "<carta>~<enemigo>.<sílaba>" (más ".pagada" si viene de «Otra voz»),
+// así que se puede guardar y reconstruir.
+export function carveCard(cardId, enemyId, sylKey, paid = false) {
+  return ensureCard(`${cardId.split('~')[0]}~${enemyId}.${sylKey}${paid ? '.pagada' : ''}`);
 }
 
 export function ensureCard(id) {
   if (CARDS[id] || !id.includes('~')) return id;
   const [baseId, mark] = id.split('~');
-  const [enemyId, sylKey] = mark.split('.');
+  const [enemyId, sylKey, paid] = mark.split('.');
   const base = CARDS[baseId];
   const syl = ENEMIES[enemyId].syllables.find((s) => s.key === sylKey);
+  const major = isMajorCarve(enemyId, Boolean(paid));
+  const bonus = major ? CARVE_BONUS : MINOR_CARVE_BONUS;
   const text = `Si sella una sílaba, ${CARVE_TEXT[syl.donId]}.`;
   CARDS[id] = {
     ...base,
     id, // sin esto el motor calcula el daño con la carta sin tallar
     generated: true,
     name: `${base.name} ✎${cleanName(syl.name)}`,
-    carve: { name: cleanName(syl.name), donId: syl.donId, bonus: CARVE_BONUS },
-    desc: `${base.desc} ✎ Graba +${CARVE_BONUS}. ${text}`,
+    carve: { name: cleanName(syl.name), donId: syl.donId, bonus, minor: !major },
+    desc: `${base.desc} ✎ Graba +${bonus}. ${text}`,
     short: `${base.short} · ✎ ${cleanName(syl.name)}`
   };
   return id;
 }
 
-/** Solo se talla en trazos que puedan sellar, y una vez por carta. */
-export function canCarve(cardId) {
+/** Solo en trazos que puedan sellar. Una talla por carta, pero la mayor puede sustituir a una menor. */
+export function canCarve(cardId, major = false) {
   const def = CARDS[cardId];
-  return def.subtype === 'ataque' && !def.cannotSeal && !def.carve;
+  return def.subtype === 'ataque' && !def.cannotSeal && (!def.carve || (major && def.carve.minor));
 }
 
 /** Qué consigue un héroe si termina un Nombre con esta sílaba. */
-export function getNameReward(heroId, enemyId, sylKey) {
+export function getNameReward(heroId, enemyId, sylKey, paid = false) {
   const syl = ENEMIES[enemyId]?.syllables.find((s) => s.key === sylKey);
   if (!syl || !RECRUITS[enemyId]) return null;
   if (heroId === 'espadachin') {
+    const major = isMajorCarve(enemyId, paid);
+    const bonus = major ? CARVE_BONUS : MINOR_CARVE_BONUS;
     return {
       type: 'carve',
+      major,
       title: `Tallar ${cleanName(syl.name)}`,
-      desc: `Elige un trazo de tu mazo. Graba +${CARVE_BONUS} y, cuando selle una sílaba, ${CARVE_TEXT[syl.donId]}.`,
-      short: `podrás tallarla en un trazo de tu mazo. Ese trazo graba +${CARVE_BONUS} y, cuando selle, ${CARVE_TEXT[syl.donId]}`
+      desc: `Elige un trazo de tu mazo. Graba +${bonus} y, cuando selle una sílaba, ${CARVE_TEXT[syl.donId]}.${major ? ' Puede sustituir a una talla menor.' : ''}`,
+      short: `podrás tallarla en un trazo de tu mazo. Ese trazo graba +${bonus} y, cuando selle, ${CARVE_TEXT[syl.donId]}`
     };
   }
   if (heroId === 'tejedora') {

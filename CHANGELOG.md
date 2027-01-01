@@ -1,5 +1,15 @@
 # Cambios
 
+## v2.9
+
+- **El Tallanombres se lleva carta y talla también en los combates normales.** Con «una u otra» casi nunca se tallaba.
+- **Talla menor** (Zorro y Urraca): graba +1 y repite el Don al sellar. **Talla mayor** (Ciervo): sigue en +3.
+- Una talla por carta, pero la mayor puede sustituir a una menor.
+- «Otra voz» (Tu propio Nombre) sigue dando talla de +3, porque se paga con una sílaba.
+- El registro indica la fuerza de cada talla: `talla Eco (+1)`.
+- Sin cambios: la Tejedora y el Rastreanombres siguen eligiendo carta **o** Nombre hasta tener su versión menor. El jefe del Tallanombres sigue al 65 %.
+- Simulación (bot buscador, 1000 expediciones por caso, ±3 puntos), eligiendo siempre carta en v2.8.2 → v2.9: guardando el Nombre 39 % → 55 %; con Última Palabra 60 % → 71 %; con Viruta de Plata 29 % → 39 %.
+
 ## v2.8.2
 
 - **Registro de la expedición:** al ganar o morir puedes copiar la run entera: resumen, todos los combates turno a turno, las cartas ofrecidas y lo que elegiste en cada nodo. También se puede copiar a mitad, antes de abandonar.

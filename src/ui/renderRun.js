@@ -11,6 +11,7 @@ import {
   getNode,
   getOtherVoices,
   getRareCards,
+  getRewardMode,
   getUpgradeOptions
 } from '../engine/run.js';
 
@@ -93,7 +94,7 @@ function renderPhase(app) {
 function renderFight(run, node) {
   const e = ENEMIES[node.enemyId];
   const scale = getEnemyScale(run);
-  const note = { either: 'Recompensa: carta o Nombre.', both: 'Recompensa de élite: carta y Nombre.', none: '' }[node.reward];
+  const note = { either: 'Recompensa: carta o Nombre.', both: `Recompensa${node.reward === 'both' ? ' de élite' : ''}: carta y Nombre.`, none: '' }[getRewardMode(run, node)];
   const rows = e.syllables
     .map((s) => {
       const reward = getNameReward(run.heroId, node.enemyId, s.key);
@@ -111,10 +112,10 @@ function renderFight(run, node) {
     </div>`;
 }
 
-function renderCarvePicker(run) {
+function renderCarvePicker(run, major) {
   const options = run.deck
     .map((id, index) => ({ id, index }))
-    .filter((o) => canCarve(o.id))
+    .filter((o) => canCarve(o.id, major))
     .map((o) => cardChoice('run-carve', { index: o.index }, o.id))
     .join('');
   return options || '<p class="muted">No te quedan trazos sin tallar.</p>';
@@ -131,7 +132,7 @@ function renderReward(app) {
       <div class="panel">
         <div class="section-eyebrow">${name.title.toUpperCase()}</div>
         <p>${name.desc}</p>
-        <div class="modal-choices">${renderCarvePicker(run)}</div>
+        <div class="modal-choices">${renderCarvePicker(run, name.major)}</div>
         <button class="btn-secondary full-width" data-action="run-back">Volver</button>
       </div>`;
   }
@@ -192,7 +193,7 @@ function renderOwnName(app) {
     ready = Boolean(ui.voice);
     detail = `<div class="group-title">Elige otra sílaba</div>${getOtherVoices(run)
       .map((v) => {
-        const r = getNameReward(run.heroId, v.enemyId, v.sylKey);
+        const r = getNameReward(run.heroId, v.enemyId, v.sylKey, true);
         const sel = ui.voice?.enemyId === v.enemyId && ui.voice?.sylKey === v.sylKey;
         return choice('run-pick-voice', { enemy: v.enemyId, syl: v.sylKey }, r.title, r.desc, sel ? 'selected' : '');
       })
@@ -201,7 +202,7 @@ function renderOwnName(app) {
   ready = ready && Boolean(ui.lost);
   const carveStep = ready && ui.gift === 'otra_voz' && run.heroId === 'espadachin';
   const finish = carveStep
-    ? `<div class="group-title">¿En qué trazo la tallas?</div><div class="modal-choices">${renderCarvePicker(run)}</div>`
+    ? `<div class="group-title">¿En qué trazo la tallas?</div><div class="modal-choices">${renderCarvePicker(run, true)}</div>`
     : `<button class="btn-primary full-width" data-action="run-trade" ${ready ? '' : 'disabled'}>Aceptar el trato</button>`;
 
   return `

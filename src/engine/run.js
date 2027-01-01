@@ -107,6 +107,11 @@ export function restoreRun(saved) {
   return saved;
 }
 
+/** El Tallanombres se lleva carta y talla también en los combates normales. */
+export function getRewardMode(run, node = getNode(run)) {
+  return node.reward === 'either' && run.heroId === 'espadachin' ? 'both' : node.reward;
+}
+
 /** Solo el jefe se recorta. */
 export function getEnemyScale(run) {
   return getNode(run).enemyId === 'jefe' ? RUN_BOSS_SCALE[run.heroId] : 1;
@@ -151,7 +156,7 @@ export function finishRunCombat(run, combat) {
   run.reward = {
     enemyId: node.enemyId,
     sylKey,
-    mode: node.reward, // 'either' | 'both'
+    mode: getRewardMode(run, node), // 'either' | 'both'
     cards: rollCards(run, node.reward === 'both'),
     cardDone: false,
     nameDone: false
@@ -219,14 +224,14 @@ export function takeName(run, targetIndex = null) {
   return true;
 }
 
-function learnName(run, enemyId, sylKey, targetIndex) {
-  const option = getNameReward(run.heroId, enemyId, sylKey);
+function learnName(run, enemyId, sylKey, targetIndex, paid = false) {
+  const option = getNameReward(run.heroId, enemyId, sylKey, paid);
   if (!option) return false;
   if (option.type === 'carve') {
-    if (targetIndex === null || !run.deck[targetIndex] || !canCarve(run.deck[targetIndex])) return false;
+    if (targetIndex === null || !run.deck[targetIndex] || !canCarve(run.deck[targetIndex], option.major)) return false;
     const before = cardName(run.deck[targetIndex]);
-    run.deck[targetIndex] = carveCard(run.deck[targetIndex], enemyId, sylKey);
-    note(run, `[Elige] Nombre: talla ${sylName(enemyId, sylKey)} en ${before}`);
+    run.deck[targetIndex] = carveCard(run.deck[targetIndex], enemyId, sylKey, paid);
+    note(run, `[Elige] Nombre: talla ${sylName(enemyId, sylKey)} (+${CARDS[run.deck[targetIndex]].carve.bonus}) en ${before}`);
   } else if (option.type === 'pact') {
     if (run.signedPacts.includes(sylKey)) return false;
     run.signedPacts.push(sylKey);
@@ -299,7 +304,7 @@ export function tradeOwnSyllable(run, giftId, lostKey, detail = null) {
     note(run, `[Trato] Carta rara: ${cardName(detail)}`);
   } else if (giftId === 'otra_voz') {
     if (!detail || !getOtherVoices(run).some((v) => v.enemyId === detail.enemyId && v.sylKey === detail.sylKey)) return false;
-    if (!learnName(run, detail.enemyId, detail.sylKey, detail.targetIndex ?? null)) return false;
+    if (!learnName(run, detail.enemyId, detail.sylKey, detail.targetIndex ?? null, true)) return false;
     run.names.push({ enemyId: detail.enemyId, sylKey: detail.sylKey });
   } else if (giftId !== 'aliento') {
     return false;

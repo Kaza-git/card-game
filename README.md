@@ -1,9 +1,9 @@
-# El Bosque de los Umbrales — Sandbox v2.8.2 & Simulador Monte Carlo
+# El Bosque de los Umbrales — Sandbox v2.9 & Simulador Monte Carlo
 
 Prototipo web modular (ES Modules nativos, cero dependencias) y simulador Monte Carlo para **El Bosque de los Umbrales**, sincronizado con el **Documento de Diseño v2.8**:
 
 - **3 héroes jugables y simulables:** **El Tallanombres**, **La Tejedora de Pactos** (con **Vigilia (X) de umbral compartido** y **Anudar**) y **El Rastreanombres** (Familiar, **Voluntad Etérea** y pila de Agotadas; ver `docs/RASTREANOMBRES.md`).
-- **Expedición de prueba:** una run corta donde la última sílaba que sellas decide tu recompensa (ver `CHANGELOG.md`). Se puede copiar el registro entero.
+- **Expedición de prueba:** una run corta donde la última sílaba que sellas decide tu recompensa (ver `CHANGELOG.md`). El Tallanombres se lleva carta y talla en todos los combates. Se puede copiar el registro entero.
 - **Insignias de Clase preequipadas** en ranura propia desde el Turno 1 (*Buril de Hierro Frío*, *Cáliz de Rocío* y *Búho de Musgo*), inmunes a *Desgarro del Trono*.
 - **Reglas globales v2.8:**
   - **Olvido:** toda sílaba abierta y empezada que no toques en todo el turno pierde **4 de Voluntad** (Anudar lo evita).
@@ -25,7 +25,7 @@ bosque-de-los-umbrales-v2.8/
 ├── scripts/
 │   ├── simulate.mjs         # Ejecutor Monte Carlo desde terminal (Node.js)
 │   ├── simulate-run.mjs     # Simula expediciones completas
-│   └── test-tallas.mjs      # Comprueba que cada talla graba +3
+│   └── test-tallas.mjs      # Comprueba que cada talla graba +1 (menor) o +3 (mayor)
 └── src/
     ├── data/
     │   ├── heroes.js        # Héroes e Insignias de Clase preequipadas

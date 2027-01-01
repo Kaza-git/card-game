@@ -21,9 +21,9 @@ const tries = Number(getArg('tries', 70)); // más intentos = mejor bot, más le
 
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
 
-function carveTarget(run) {
+function carveTarget(run, major) {
   // Las cartas que pegan más fuerte son las que más sellan
-  const options = run.deck.map((id, i) => ({ id, i })).filter((o) => canCarve(o.id));
+  const options = run.deck.map((id, i) => ({ id, i })).filter((o) => canCarve(o.id, major));
   options.sort((a, b) => (CARDS[b.id].damage || 0) - (CARDS[a.id].damage || 0));
   return options[0]?.i ?? null;
 }
@@ -31,7 +31,7 @@ function carveTarget(run) {
 function chooseReward(run) {
   const { reward } = run;
   const name = getNameReward(run.heroId, reward.enemyId, reward.sylKey);
-  const takeName = () => Run.takeName(run, name.type === 'carve' ? carveTarget(run) : null);
+  const takeName = () => Run.takeName(run, name.type === 'carve' ? carveTarget(run, name.major) : null);
   const main = Run.getMainArchetype(run);
   const takeCard = () =>
     Run.takeCard(run, reward.cards.find((id) => CARDS[id].archetype === main) || pickOne(reward.cards));
@@ -60,7 +60,7 @@ function playOwnName(run) {
       .map((o) => o.i);
   }
   if (gift === 'eco_raro') detail = pickOne(Run.getRareCards(run));
-  if (gift === 'otra_voz') detail = { ...pickOne(Run.getOtherVoices(run)), targetIndex: carveTarget(run) };
+  if (gift === 'otra_voz') detail = { ...pickOne(Run.getOtherVoices(run)), targetIndex: carveTarget(run, true) };
   return Run.tradeOwnSyllable(run, gift, lost, detail) || Run.keepOwnName(run);
 }
 
