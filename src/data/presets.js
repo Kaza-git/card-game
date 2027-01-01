@@ -1,5 +1,5 @@
 /**
- * Mazos Predefinidos v2.7 — Tallanombres y La Tejedora de Pactos
+ * Mazos Predefinidos v2.8 — Tallanombres y La Tejedora de Pactos
  * (Las Insignias están preequipadas fuera del mazo; los iniciales tienen 10 cartas).
  */
 
@@ -134,7 +134,7 @@ export const PRESETS = {
   tej_hibrido: {
     id: 'tej_hibrido',
     hero: 'tejedora',
-    name: 'Híbrido Tejedora v2.7 (15)',
+    name: 'Híbrido Tejedora v2.8 (15)',
     tag: 'Final',
     isFinalPreset: true,
     cards: {
@@ -241,7 +241,7 @@ export function getPresetsByHero(heroId) {
   return Object.values(PRESETS).filter((p) => p.hero === heroId);
 }
 
-const FOGATA_UPGRADE_PRIORITY = [
+export const FOGATA_UPGRADE_PRIORITY = [
   ['afilar', 'afilar_plus'],
   ['reflejo', 'reflejo_plus'],
   ['decreto_corte', 'decreto_corte_plus'],

@@ -1,5 +1,5 @@
 /**
- * Bot Táctico v2.7 & Simulador Monte Carlo — El Bosque de los Umbrales
+ * Bot Táctico v2.8 & Simulador Monte Carlo — El Bosque de los Umbrales
  * Pilota al Tallanombres y a La Tejedora de Pactos respetando
  * Bajo el Velo, Insignias, Olvido (-4), Reloj de Estación, Anudar, Dones y Vigilia compartida.
  */
@@ -727,7 +727,7 @@ export function formatSimulationMarkdown(report, fogataEnabled = false) {
     .join(' ');
 
   const lines = [
-    `### 🤖 Simulación Monte Carlo v2.7 vs ${report.enemyName}${flags ? ' ' + flags : ''}`,
+    `### 🤖 Simulación Monte Carlo v2.8 vs ${report.enemyName}${flags ? ' ' + flags : ''}`,
     `*${report.totalRuns} partidas simuladas (${report.runsPerDeck} por mazo) en ${report.elapsedMs} ms*`,
     '',
     '| Mazo | Winrate | Turnos (Tot/Vic) | Compostura (Vic) | Pico Daño/T | 1.ª Sílaba (WR%) | Causa derrota |',

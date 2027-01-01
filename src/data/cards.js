@@ -1,6 +1,6 @@
 /**
- * Catálogo de Cartas v2.7 — Tallanombres + La Tejedora de Pactos + Estados
- * Sincronizado con el Documento de Diseño v2.7 (Secciones 8, 10, 11, 12 y 13).
+ * Catálogo de Cartas v2.8 — Tallanombres + La Tejedora de Pactos + Estados
+ * Sincronizado con el Documento de Diseño v2.8 (Secciones 8, 10, 11, 12 y 13).
  */
 
 export const CARDS = {
@@ -1011,7 +1011,7 @@ export const CARDS = {
 };
 
 export function getHeroCardIds(heroId) {
-  return Object.keys(CARDS).filter((id) => CARDS[id].hero === heroId);
+  return Object.keys(CARDS).filter((id) => CARDS[id].hero === heroId && !CARDS[id].generated);
 }
 
 export const HERO_ARCHETYPE_GROUPS = {
@@ -1026,5 +1026,6 @@ export const RARITY_LABELS = {
   poco_comun: 'Poco común',
   rara: 'Rara',
   mejora: 'Mejora',
+  reclutado: 'Reclutado',
   estado: 'Estado'
 };

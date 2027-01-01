@@ -1,6 +1,6 @@
 /**
- * Catálogo de Héroes e Insignias de Clase v2.7 (Ranura propia, preequipadas desde Turno 1).
- * Sincronizado con el Documento de Diseño v2.7 (Secciones 6, 7, 10 y 12).
+ * Catálogo de Héroes e Insignias de Clase v2.8 (Ranura propia, preequipadas desde Turno 1).
+ * Sincronizado con el Documento de Diseño v2.8 (Secciones 6, 7, 10 y 12).
  */
 
 export const HEROES = {

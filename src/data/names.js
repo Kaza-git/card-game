@@ -1,0 +1,135 @@
+/**
+ * Nombres aprendidos: qué se lleva cada héroe según la ÚLTIMA sílaba que sella.
+ * - Tallanombres: talla el Don de esa sílaba en uno de sus trazos.
+ * - Tejedora: la firma como pacto permanente (fuera del mazo y de las ranuras).
+ * - Rastreanombres: recluta a la criatura, y la sílaba decide qué truco sabe.
+ */
+import { CARDS } from './cards.js';
+import { ENEMIES } from './enemies.js';
+
+// ---------- Tallanombres ----------
+export const CARVE_BONUS = 3;
+const CARVE_TEXT = {
+  don_next_atk_2: '+2 a tu próximo trazo este turno',
+  don_essence_1: '+1 de Esencia',
+  don_draw_1: 'robas 1 carta',
+  don_calma_4: '+4 de Calma',
+  don_first_atk_2: '+2 a tu primer trazo de cada turno, este combate'
+};
+
+// ---------- Tejedora ----------
+export const SIGNED_PACTS = {
+  espina: { name: 'Pacto de Espina', desc: 'Cuando el enemigo te ataca, graba 2 de Voluntad al objetivo.' },
+  eco: { name: 'Pacto de Eco', desc: 'Si juegas 3 cartas o menos en un turno, ganas +1 de Esencia al siguiente.' },
+  bruma: { name: 'Pacto de Bruma', desc: 'Robas 1 carta más por turno. Empiezas cada combate con 1 Despiste Persistente en el mazo.' },
+  brillo: { name: 'Pacto de Brillo', desc: 'Ganas 5 de Calma en los dos primeros turnos de cada combate.' },
+  hurto: { name: 'Pacto de Hurto', desc: 'Ganas +2 de Esencia en el primer turno de cada combate.' },
+  canto: { name: 'Pacto de Canto', desc: 'Tu primer trazo de cada turno graba +2. Los ataques enemigos hacen 1 más de daño.' },
+  raiz: { name: 'Pacto de Raíz', desc: 'Ganas 2 de Calma al empezar cada turno. Las sílabas abiertas empiezan con 3 de Escudo.' },
+  savia: { name: 'Pacto de Savia', desc: 'Tu primera ofrenda de cada turno da +1 de Esencia extra y te cuesta 1 de Compostura.' },
+  astas: { name: 'Pacto de Astas', desc: 'La primera vez que sellas cada turno, graba 4 en otra sílaba abierta y pierdes 2 de Compostura.' },
+  corona: { name: 'Pacto de Corona', desc: 'Si juegas 2 cartas o menos en un turno, al acabarlo graba 4 de Voluntad al objetivo.' }
+};
+
+// ---------- Rastreanombres ----------
+const RECRUITS = {
+  zorro: { name: 'Zorro de Zarza', trigger: 'trazo', when: 'Con tu primer trazo de cada turno', power: 1 },
+  urraca: { name: 'Urraca Ladrona', trigger: 'ofrenda', when: 'Con tu primera ofrenda de cada turno', power: 1 },
+  ciervo: { name: 'Ciervo de Ámbar', trigger: 'sello', when: 'La primera vez que sellas cada turno', power: 2 }
+};
+const TRICKS = {
+  don_next_atk_2: { kind: 'etch', amount: 3, text: (n) => `graba ${n} de Voluntad Etérea` },
+  don_first_atk_2: { kind: 'etch', amount: 4, text: (n) => `graba ${n} de Voluntad Etérea` },
+  don_essence_1: { kind: 'essence', amount: 1, text: (n) => `ganas +${n} de Esencia` },
+  don_draw_1: { kind: 'draw', amount: 1, text: (n) => `robas ${n} carta${n > 1 ? 's' : ''}` },
+  don_calma_4: { kind: 'calma', amount: 3, text: (n) => `ganas ${n} de Calma` }
+};
+
+for (const [enemyId, r] of Object.entries(RECRUITS)) {
+  for (const syl of ENEMIES[enemyId].syllables) {
+    const trick = TRICKS[syl.donId];
+    const amount = trick.amount * r.power;
+    const id = recruitCardId(enemyId, syl.key);
+    CARDS[id] = {
+      id,
+      name: `${r.name} (${cleanName(syl.name)})`,
+      hero: 'rastreanombres',
+      archetype: 'Reclutados',
+      rarity: 'reclutado',
+      type: 'familiar',
+      generated: true,
+      cost: 1,
+      offer: 2,
+      offerExhausts: true,
+      trick: { trigger: r.trigger, kind: trick.kind, amount },
+      desc: `${r.when}, ${trick.text(amount)}.`,
+      short: `${r.when}: ${trick.text(amount)}`
+    };
+  }
+}
+
+export function recruitCardId(enemyId, sylKey) {
+  return `fam_${enemyId}_${sylKey}`;
+}
+
+/** "II. Eco" -> "Eco" */
+export function cleanName(name) {
+  return name.replace(/^[IVX]+\.\s*/, '');
+}
+
+// ---------- Cartas talladas ----------
+// Su id es "<carta>~<enemigo>.<sílaba>", así que se puede guardar y reconstruir.
+export function carveCard(cardId, enemyId, sylKey) {
+  return ensureCard(`${cardId.split('~')[0]}~${enemyId}.${sylKey}`);
+}
+
+export function ensureCard(id) {
+  if (CARDS[id] || !id.includes('~')) return id;
+  const [baseId, mark] = id.split('~');
+  const [enemyId, sylKey] = mark.split('.');
+  const base = CARDS[baseId];
+  const syl = ENEMIES[enemyId].syllables.find((s) => s.key === sylKey);
+  const text = `Si sella una sílaba, ${CARVE_TEXT[syl.donId]}.`;
+  CARDS[id] = {
+    ...base,
+    generated: true,
+    name: `${base.name} ✎${cleanName(syl.name)}`,
+    carve: { name: cleanName(syl.name), donId: syl.donId, bonus: CARVE_BONUS },
+    desc: `${base.desc} ✎ Graba +${CARVE_BONUS}. ${text}`,
+    short: `${base.short} · ✎ ${cleanName(syl.name)}`
+  };
+  return id;
+}
+
+/** Solo se talla en trazos que puedan sellar, y una vez por carta. */
+export function canCarve(cardId) {
+  const def = CARDS[cardId];
+  return def.subtype === 'ataque' && !def.cannotSeal && !def.carve;
+}
+
+/** Qué consigue un héroe si termina un Nombre con esta sílaba. */
+export function getNameReward(heroId, enemyId, sylKey) {
+  const syl = ENEMIES[enemyId]?.syllables.find((s) => s.key === sylKey);
+  if (!syl || !RECRUITS[enemyId]) return null;
+  if (heroId === 'espadachin') {
+    return {
+      type: 'carve',
+      title: `Tallar ${cleanName(syl.name)}`,
+      desc: `Elige un trazo de tu mazo. Graba +${CARVE_BONUS} y, cuando selle una sílaba, ${CARVE_TEXT[syl.donId]}.`,
+      short: `Tallar un trazo: +${CARVE_BONUS} y, si sella, ${CARVE_TEXT[syl.donId]}`
+    };
+  }
+  if (heroId === 'tejedora') {
+    return { type: 'pact', title: SIGNED_PACTS[sylKey].name, desc: SIGNED_PACTS[sylKey].desc, short: SIGNED_PACTS[sylKey].desc };
+  }
+  const card = CARDS[recruitCardId(enemyId, sylKey)];
+  return { type: 'recruit', title: `Reclutar: ${card.name}`, desc: `Familiar, coste 1. ${card.desc}`, short: `Reclutar: ${card.desc}` };
+}
+
+// ---------- Tu propio Nombre ----------
+export const OWN_SYLLABLES = {
+  aliento: { name: 'Aliento', loss: 'Empiezas cada combate con 0 de Esencia en el primer turno.' },
+  sombra: { name: 'Sombra', loss: 'Tu Compostura máxima baja 6.' },
+  paso: { name: 'Paso', loss: 'Robas 2 cartas menos en el primer turno de cada combate.' },
+  memoria: { name: 'Memoria', loss: 'Empiezas cada combate con 1 Despiste Persistente en el mazo.' }
+};

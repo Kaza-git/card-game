@@ -171,6 +171,12 @@ export function playSearchTurn(state, tries = DEFAULT_SEARCH_TRIES) {
   }
 }
 
+/** Termina un combate ya creado. */
+export function playSearchCombat(state, tries) {
+  while (state.status === 'active' && state.turn <= MAX_TURNS) playSearchTurn(state, tries);
+  return state;
+}
+
 export function runSearchBotGame({ heroId, enemyId, deckCardIds, veilEnabled = true, recordLog = false, hp = null, tries }) {
   const state = createCombatState({ heroId, enemyId, deckCardIds, veilEnabled, recordLog });
   if (hp !== null) state.hp = Math.min(hp, state.maxHp);

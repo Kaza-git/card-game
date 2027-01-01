@@ -705,3 +705,21 @@ html, body {
   .app-tabs { width: 100%; }
   .app-tabs .tab-btn { flex: 1 1 0; padding: 6px 4px; }
 }
+
+/* Expedición */
+.run-path { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin: 6px 0 10px; }
+.run-path i { color: var(--muted); font-style: normal; }
+.run-node { font-size: 1.15rem; padding: 3px 7px; border: 1px solid var(--border); border-radius: 8px; opacity: 0.55; }
+.run-node.done { opacity: 0.3; }
+.run-node.now { opacity: 1; border-color: var(--gold); background: var(--gold-soft); }
+.run-list { margin: 8px 0; padding-left: 18px; font-size: 0.82rem; line-height: 1.5; }
+.own-name { margin-top: 8px; }
+.own-name .lost { text-decoration: line-through; opacity: 0.5; }
+.syl-last { margin-top: 5px; padding-top: 4px; border-top: 1px dashed var(--border); font-size: 0.68rem; color: var(--gold); }
+#app-main .modal-choices { overflow: visible; margin: 10px 0; }
+#app-main .modal-choice span { display: block; margin-top: 3px; line-height: 1.4; }
+.modal-choice.selected, .modal-choice.name-choice { border-color: var(--gold); }
+.modal-choice.selected { background: var(--gold-soft); }
+#app-main details.panel summary { cursor: pointer; font-weight: 700; }
+#app-main .full-width + .full-width { margin-top: 8px; }
+.enemy-controls[hidden] { display: none; }

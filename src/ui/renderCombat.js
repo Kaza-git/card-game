@@ -1,5 +1,6 @@
 import { HEROES, HERO_ORDER } from '../data/heroes.js';
 import { CARDS } from '../data/cards.js';
+import { OWN_SYLLABLES, SIGNED_PACTS, getNameReward } from '../data/names.js';
 import { ENEMIES, ENEMY_ORDER } from '../data/enemies.js';
 import {
   getCurrentIntent,
@@ -62,6 +63,8 @@ export function renderCombatHud(app) {
     st.doubleNextAttack ? '<span class="buff-pill gold-pill">x2 Próx. Trazo</span>' : '',
     st.familiar ? `<span class="buff-pill">🐾 ${CARDS[st.familiar.id].name}</span>` : '',
     st.heroId === 'rastreanombres' ? `<span class="buff-pill">🔥 Agotadas ${getOwnExhaustedCount(st)}</span>` : '',
+    ...st.signedPacts.map((k) => `<span class="buff-pill" title="${SIGNED_PACTS[k].desc}">📜 ${SIGNED_PACTS[k].name.replace('Pacto de ', '')}</span>`),
+    ...st.lostSyllables.map((k) => `<span class="buff-pill vig-short" title="${OWN_SYLLABLES[k].loss}">🪞 Sin ${OWN_SYLLABLES[k].name}</span>`),
     intent.seasonClockBonus > 0 ? `<span class="buff-pill clock-pill">⏱️ Reloj +${intent.seasonClockBonus}</span>` : '',
     vig.totalCount > 0
       ? `<span class="buff-pill ${vig.readyCount === vig.totalCount ? 'vig-ready' : vig.readyCount > 0 ? 'gold-pill' : 'vig-short'}">🌙 Vigilia ${Math.min(st.essence, vig.maxThreshold)}/${vig.maxThreshold}✨ (${vig.readyCount}/${vig.totalCount})</span>`
@@ -101,6 +104,8 @@ export function renderCombatBody(app) {
   const enemy = ENEMIES[st.enemyId];
   const intent = getCurrentIntent(st);
 
+  const inRun = app.tab === 'run';
+
   const resultBanner =
     st.status !== 'active'
       ? `
@@ -112,9 +117,14 @@ export function renderCombatBody(app) {
           ${st.heroName} · Turnos: ${st.turn} · Compostura: ${st.hp}/${st.maxHp} · Orden: ${st.sealedOrder.join(' → ') || '—'}
         </div>
         <div class="result-btns">
-          <button class="btn-primary" data-action="restart-combat">↻ Reintentar</button>
-          <button class="btn-secondary" data-action="open-log">📋 Copiar Log</button>
-          <button class="btn-secondary" data-action="pick-enemy">⇄ Cambiar Enemigo</button>
+          ${
+            inRun
+              ? `<button class="btn-primary" data-action="run-finish-combat">Continuar ▶</button>
+                 <button class="btn-secondary" data-action="open-log">📋 Copiar Log</button>`
+              : `<button class="btn-primary" data-action="restart-combat">↻ Reintentar</button>
+                 <button class="btn-secondary" data-action="open-log">📋 Copiar Log</button>
+                 <button class="btn-secondary" data-action="pick-enemy">⇄ Cambiar Enemigo</button>`
+          }
         </div>
       </div>`
       : '';
@@ -152,6 +162,9 @@ export function renderCombatBody(app) {
         ? 'Bajo el Velo: tócala para revelar ruptura y Don.'
         : `${s.desc} <span class="don-inline">${s.donDesc}</span>`;
 
+      const lastReward = inRun && !s.sealed ? getNameReward(st.heroId, st.enemyId, s.key) : null;
+      const lastHtml = lastReward ? `<div class="syl-last">🏁 Si es la última: ${lastReward.short}</div>` : '';
+
       return `
         <div class="${cls}" data-action="select-target" data-index="${s.index}">
           <div class="syl-top">
@@ -163,6 +176,7 @@ export function renderCombatBody(app) {
           </div>
           <div class="syl-bar"><div class="syl-bar-fill" style="width:${pct}%"></div></div>
           <div class="syl-desc">${descText}</div>
+          ${lastHtml}
         </div>`;
     })
     .join('');
@@ -283,7 +297,7 @@ export function renderCombatBody(app) {
           <div class="enemy-title">${enemy.icon} ${enemy.name} <span class="turn-badge">Turno ${st.turn}</span></div>
           <div class="enemy-intent">Intención: <strong>${intent.name}</strong> — ${intentDetails} · ${intent.desc}</div>
         </div>
-        <div class="enemy-controls">
+        <div class="enemy-controls" ${inRun ? 'hidden' : ''}>
           <button class="btn-mini" data-action="restart-combat">↻ Reiniciar</button>
           <button class="btn-mini" data-action="pick-enemy">⇄ Enemigo</button>
         </div>

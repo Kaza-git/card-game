@@ -20,6 +20,8 @@ import {
 import { renderDeckBuilder } from './renderDeck.js';
 import { renderCombatHud, renderCombatBody, renderModal } from './renderCombat.js';
 import { renderSimulator } from './renderSim.js';
+import { renderRun } from './renderRun.js';
+import * as Run from '../engine/run.js';
 
 const DEFAULT_PRESET_BY_HERO = {
   espadachin: 'esp_hoja',
@@ -28,14 +30,17 @@ const DEFAULT_PRESET_BY_HERO = {
 };
 
 const app = {
-  tab: 'combat', // 'deck' | 'combat' | 'sim'
+  tab: 'run', // 'run' | 'deck' | 'combat' | 'sim'
   heroId: 'tejedora',
   activePresetId: 'tej_arquitecta',
   deckMap: { ...PRESETS.tej_arquitecta.cards },
   selectedEnemyId: 'jefe',
   veilEnabled: true,
   compactHand: true,
-  combat: null,
+  sandboxCombat: null,
+  runCombat: null,
+  run: null,
+  runUi: {}, // selección a medias en la pantalla de expedición
   showLogModal: false,
   toastTimer: null,
   sim: {
@@ -51,6 +56,114 @@ const app = {
     inspectLog: ''
   }
 };
+
+// El combate de la expedición y el del banco de pruebas no se mezclan
+Object.defineProperty(app, 'combat', {
+  get: () => (app.tab === 'run' ? app.runCombat : app.sandboxCombat),
+  set: (value) => {
+    if (app.tab === 'run') app.runCombat = value;
+    else app.sandboxCombat = value;
+  }
+});
+
+const RUN_STORAGE_KEY = 'bosque-expedicion';
+
+function saveRun() {
+  try {
+    if (app.run) localStorage.setItem(RUN_STORAGE_KEY, JSON.stringify(app.run));
+    else localStorage.removeItem(RUN_STORAGE_KEY);
+  } catch {
+    // Sin almacenamiento: la expedición dura lo que la pestaña
+  }
+}
+
+function loadRun() {
+  try {
+    app.run = Run.restoreRun(JSON.parse(localStorage.getItem(RUN_STORAGE_KEY)));
+  } catch {
+    app.run = null;
+  }
+}
+
+/** Aplica un paso de la expedición, lo guarda y repinta. */
+function stepRun(ok) {
+  if (!ok) return;
+  app.runUi = {};
+  saveRun();
+  elMain.scrollTop = 0;
+  render();
+}
+
+function handleRunAction(action, data) {
+  const { run, runUi: ui } = app;
+  const index = Number(data.index);
+  switch (action) {
+    case 'run-new':
+      app.run = Run.createRun(data.hero);
+      app.runCombat = null;
+      return stepRun(true);
+    case 'run-abandon':
+      if (!ui.confirmAbandon) {
+        ui.confirmAbandon = true;
+        return render();
+      }
+      app.run = null;
+      app.runCombat = null;
+      return stepRun(true);
+    case 'run-fight':
+      app.runCombat = Run.startRunCombat(run);
+      return stepRun(true);
+    case 'run-finish-combat':
+      Run.finishRunCombat(run, app.runCombat);
+      app.runCombat = null;
+      return stepRun(true);
+    case 'run-take-card':
+      return stepRun(Run.takeCard(run, data.card));
+    case 'run-take-name':
+      return stepRun(Run.takeName(run));
+    case 'run-open-carve':
+      ui.carving = true;
+      return render();
+    case 'run-carve':
+      if (ui.voice) {
+        return stepRun(Run.tradeOwnSyllable(run, 'otra_voz', ui.lost, { ...ui.voice, targetIndex: index }));
+      }
+      return stepRun(Run.takeName(run, index));
+    case 'run-skip':
+      return stepRun(Run.skipReward(run));
+    case 'run-gift':
+      app.runUi = { gift: data.gift, lost: ui.lost, picked: [] };
+      return render();
+    case 'run-lose':
+      ui.lost = data.syl;
+      return render();
+    case 'run-toggle-card':
+      ui.picked = ui.picked.includes(index) ? ui.picked.filter((i) => i !== index) : [...ui.picked, index].slice(-2);
+      return render();
+    case 'run-pick-rare':
+      ui.rare = data.card;
+      return render();
+    case 'run-pick-voice': {
+      ui.voice = { enemyId: data.enemy, sylKey: data.syl };
+      return render();
+    }
+    case 'run-trade': {
+      const detail = { olvidar: ui.picked, eco_raro: ui.rare, otra_voz: ui.voice }[ui.gift] ?? null;
+      return stepRun(Run.tradeOwnSyllable(run, ui.gift, ui.lost, detail));
+    }
+    case 'run-back':
+      app.runUi = {};
+      return render();
+    case 'run-keep-name':
+      return stepRun(Run.keepOwnName(run));
+    case 'run-rest':
+      return stepRun(Run.restAtFogata(run));
+    case 'run-upgrade':
+      return stepRun(Run.upgradeAtFogata(run, index));
+    default:
+      return undefined;
+  }
+}
 
 const elTabs = document.getElementById('app-tabs');
 const elHud = document.getElementById('app-hud');
@@ -126,9 +239,12 @@ function render() {
     btn.classList.toggle('active', btn.dataset.tab === app.tab);
   }
 
-  elHud.innerHTML = app.tab === 'combat' && app.combat ? renderCombatHud(app) : '';
+  const showsCombat = (app.tab === 'combat' || app.tab === 'run') && app.combat;
+  elHud.innerHTML = showsCombat ? renderCombatHud(app) : '';
 
-  if (app.tab === 'deck') {
+  if (app.tab === 'run') {
+    elMain.innerHTML = app.runCombat ? renderCombatBody(app) : renderRun(app);
+  } else if (app.tab === 'deck') {
     elMain.innerHTML = renderDeckBuilder(app);
   } else if (app.tab === 'combat') {
     elMain.innerHTML = renderCombatBody(app);
@@ -136,7 +252,7 @@ function render() {
     elMain.innerHTML = renderSimulator(app);
   }
 
-  elModal.innerHTML = renderModal(app);
+  elModal.innerHTML = showsCombat ? renderModal(app) : '';
 }
 
 document.addEventListener('click', (ev) => {
@@ -155,6 +271,11 @@ document.addEventListener('click', (ev) => {
   if (!target) return;
 
   const action = target.dataset.action;
+
+  if (action.startsWith('run-')) {
+    handleRunAction(action, target.dataset);
+    return;
+  }
 
   switch (action) {
     case 'select-hero': {
@@ -392,4 +513,5 @@ document.addEventListener('change', (ev) => {
   }
 });
 
+loadRun();
 render();

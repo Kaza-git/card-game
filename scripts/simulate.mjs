@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Ejecutor Monte Carlo v2.7 desde terminal (Node.js 18+).
+ * Ejecutor Monte Carlo v2.8 desde terminal (Node.js 18+).
  * Ejemplos:
  *   node scripts/simulate.mjs --hero=all --runs=1000
  *   node scripts/simulate.mjs --hero=all --runs=1000 --fogata

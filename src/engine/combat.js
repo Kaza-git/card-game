@@ -1,5 +1,5 @@
 /**
- * Motor de Combate Puro v2.7 — El Bosque de los Umbrales
+ * Motor de Combate Puro v2.8 — El Bosque de los Umbrales
  * - Insignia de Clase preequipada en ranura fija (Buril de Hierro Frío / Cáliz de Rocío)
  * - Olvido: una sílaba abierta y empezada que no tocas en todo el turno pierde 4 de Voluntad (Anudar lo evita)
  * - Reloj de Estación (Jefe Final: +2 daño permanente cada ciclo de 3 turnos)
@@ -26,7 +26,13 @@ export function createCombatState({
   deckCardIds,
   veilEnabled = true,
   recordLog = true,
-  rng = Math.random
+  rng = Math.random,
+  // Expedición: lo que el héroe arrastra de combates anteriores
+  hp = MAX_COMPOSTURA,
+  maxHp = MAX_COMPOSTURA,
+  signedPacts = [],
+  lostSyllables = [],
+  enemyScale = 1
 }) {
   const heroDef = HEROES[heroId];
   if (!heroDef) throw new Error(`Héroe desconocido: ${heroId}`);
@@ -40,9 +46,9 @@ export function createCombatState({
     index: idx,
     key: s.key,
     name: s.name,
-    max: s.max,
+    max: Math.round(s.max * enemyScale),
     current: 0,
-    shield: 0,
+    shield: signedPacts.includes('raiz') && s.lockedUntil === 0 ? 3 : 0,
     sealed: false,
     locked: s.lockedUntil > 0,
     lockedUntil: s.lockedUntil,
@@ -54,6 +60,9 @@ export function createCombatState({
     donId: s.donId,
     donDesc: s.donDesc
   }));
+
+  const startingDespistes =
+    (signedPacts.includes('bruma') ? 1 : 0) + (lostSyllables.includes('memoria') ? 1 : 0);
 
   const state = {
     heroId,
@@ -70,8 +79,8 @@ export function createCombatState({
     makeInstance,
 
     // Recursos jugador
-    hp: MAX_COMPOSTURA,
-    maxHp: MAX_COMPOSTURA,
+    hp: Math.min(hp, maxHp),
+    maxHp,
     calma: 0,
     essence: 0,
     storedEssence: 0,
@@ -83,7 +92,7 @@ export function createCombatState({
     defeatCause: null,
 
     // Pilas
-    drawPile: shuffle(deckCardIds.map(makeInstance), rng),
+    drawPile: shuffle([...deckCardIds, ...Array(startingDespistes).fill('despiste_persistente')].map(makeInstance), rng),
     hand: [],
     discardPile: [],
     exhaustPile: [],
@@ -111,7 +120,7 @@ export function createCombatState({
     // Buffs de turno / combate
     insigniaEspadaActive: false,
     nextAttackBonus: 0,          // Trazo Fluido (+2), Don I. Espina (+2)
-    firstAttackBonus: 0,         // Don II. Cenit (+2), Don III. Astas (+2) al 1.er trazo/turno
+    firstAttackBonus: signedPacts.includes('canto') ? 2 : 0, // Don II. Cenit (+2), Don III. Astas (+2) al 1.er trazo/turno
     doubleNextAttack: false,
     enemyDamageReductionThisTurn: 0,
 
@@ -127,6 +136,14 @@ export function createCombatState({
     },
     nextTurnZeroEssence: false,
 
+    // Expedición
+    signedPacts,
+    lostSyllables,
+    lastSealedKey: null,
+    cardsPlayedLastTurn: 0,
+    saviaUsedThisTurn: false,
+    astasUsedThisTurn: false,
+
     // Rastreanombres
     familiar: null,
     exhaustedThisTurn: 0,
@@ -141,7 +158,7 @@ export function createCombatState({
 
   log(
     state,
-    `=== PLAYTEST v2.7: ${heroDef.name} (${heroDef.insignia.name}) vs ${enemyDef.name}${state.veilEnabled ? ' [Bajo el Velo]' : ''} ===`
+    `=== PLAYTEST v2.8: ${heroDef.name} (${heroDef.insignia.name}) vs ${enemyDef.name}${state.veilEnabled ? ' [Bajo el Velo]' : ''} ===`
   );
   log(state, `Mazo (${deckCardIds.length} cartas): ${formatDeckSummary(deckCardIds, CARDS)}`);
 
@@ -232,8 +249,59 @@ function exhaustCard(state, inst) {
   }
 }
 
+/** Truco de una criatura reclutada (una vez por turno). */
+function triggerRecruit(state, trigger) {
+  if (state.status !== 'active' || !state.familiar || state.familiarUsedThisTurn) return;
+  const fam = CARDS[state.familiar.id];
+  if (fam.trick?.trigger !== trigger) return;
+  state.familiarUsedThisTurn = true;
+  const { kind, amount } = fam.trick;
+  if (kind === 'etch') {
+    etchEffect(state, amount + getPackBonus(state), fam.name);
+  } else if (kind === 'essence') {
+    state.essence += amount;
+    log(state, `  ↳ [${fam.name}] +${amount} Esencia (Total: ${state.essence}).`);
+  } else if (kind === 'calma') {
+    state.calma += amount;
+    log(state, `  ↳ [${fam.name}] +${amount} Calma (Total: ${state.calma}).`);
+  } else if (kind === 'draw') {
+    log(state, `  ↳ [${fam.name}] Robas ${amount}.`);
+    drawCards(state, amount, true);
+  }
+}
+
+// === Pactos firmados con una criatura (Expedición, Tejedora) ===
+export function hasSigned(state, key) {
+  return state.signedPacts.includes(key);
+}
+
+function applySignedPactsAtTurnStart(state) {
+  if (state.turn === 1 && state.lostSyllables.includes('aliento')) {
+    state.essence = 0;
+    log(state, '  [Nombre perdido: Aliento] Empiezas con 0 de Esencia.');
+  }
+  if (state.turn === 1 && hasSigned(state, 'hurto')) {
+    state.essence += 2;
+    log(state, `  [Pacto de Hurto] +2 Esencia (Total: ${state.essence}).`);
+  }
+  if (state.turn > 1 && hasSigned(state, 'eco') && state.cardsPlayedLastTurn <= 3) {
+    state.essence += 1;
+    log(state, `  [Pacto de Eco] +1 Esencia (Total: ${state.essence}).`);
+  }
+  if (state.turn <= 2 && hasSigned(state, 'brillo')) {
+    state.calma += 5;
+    log(state, `  [Pacto de Brillo] +5 Calma (Total: ${state.calma}).`);
+  }
+  if (hasSigned(state, 'raiz')) {
+    state.calma += 2;
+    log(state, `  [Pacto de Raíz] +2 Calma (Total: ${state.calma}).`);
+  }
+}
+
 /** Reacciones del Familiar a jugar una carta. */
 function triggerFamiliarOnPlay(state, def) {
+  if (state.status !== 'active' || !state.familiar) return;
+  if (def.subtype === 'ataque') triggerRecruit(state, 'trazo');
   if (state.status !== 'active' || !state.familiar) return;
   const fam = CARDS[state.familiar.id];
   const amount = (fam.familiarEtch || 0) + getPackBonus(state);
@@ -249,6 +317,7 @@ function triggerFamiliarOnPlay(state, def) {
 }
 
 function triggerFamiliarOnOffer(state) {
+  triggerRecruit(state, 'ofrenda');
   if (state.status !== 'active' || state.familiar?.id !== 'polilla' || state.familiarUsedThisTurn) return;
   const fam = CARDS[state.familiar.id];
   state.familiarUsedThisTurn = true;
@@ -273,7 +342,8 @@ export function getCurrentIntent(state) {
   const enemyDef = ENEMIES[state.enemyId];
   const base = enemyDef.getIntent(Math.max(1, state.turn), getSealedCount(state));
   const seasonClockBonus = getSeasonClockBonus(state);
-  const rawDamage = base.damage + seasonClockBonus;
+  const cantoPenalty = base.damage > 0 && hasSigned(state, 'canto') ? 1 : 0;
+  const rawDamage = base.damage + seasonClockBonus + cantoPenalty;
   const finalDamage = Math.max(0, rawDamage - state.enemyDamageReductionThisTurn);
   return {
     ...base,
@@ -314,6 +384,7 @@ export function startTurn(state) {
   if (state.turn > 0) {
     applyOlvido(state);
     state.sealedLastTurn = state.sealedThisTurn > 0;
+    state.cardsPlayedLastTurn = state.cardsPlayedThisTurn;
   }
 
   state.turn += 1;
@@ -333,6 +404,8 @@ export function startTurn(state) {
   state.queuedVigilias = [];
   state.exhaustedThisTurn = 0;
   state.familiarUsedThisTurn = false;
+  state.saviaUsedThisTurn = false;
+  state.astasUsedThisTurn = false;
 
   for (const eq of state.equipment) eq.usedThisTurn = false;
   for (const s of state.syllables) {
@@ -354,6 +427,8 @@ export function startTurn(state) {
   } else {
     state.essence = 1;
   }
+
+  applySignedPactsAtTurnStart(state);
 
   if (getPackBonus(state) > 0 && state.familiar) {
     state.essence += 1;
@@ -387,6 +462,15 @@ export function startTurn(state) {
     drawCount += state.extraDrawNextTurn;
     log(state, `  [Reverencia Helada] +${state.extraDrawNextTurn} carta extra al robar.`);
     state.extraDrawNextTurn = 0;
+  }
+
+  if (hasSigned(state, 'bruma')) {
+    drawCount += 1;
+    log(state, '  [Pacto de Bruma] Robas 1 carta más.');
+  }
+  if (state.turn === 1 && state.lostSyllables.includes('paso')) {
+    drawCount -= 2;
+    log(state, '  [Nombre perdido: Paso] Robas 2 cartas menos.');
   }
 
   const drawn = drawCards(state, drawCount, false);
@@ -434,7 +518,7 @@ export function computeAttackPreview(state, cardId) {
     base += def.soloBonus;
   }
 
-  let total = base;
+  let total = base + (def.carve?.bonus || 0);
   if (state.firstAttackBonus > 0 && state.attacksPlayedThisTurn === 0) {
     total += state.firstAttackBonus;
   }
@@ -570,6 +654,14 @@ export function offerCard(state, uid) {
   } else {
     state.discardPile.push(inst);
     log(state, `[Ofrenda] ${def.name} -> +${def.offer} Esencia (Total: ${state.essence})`);
+  }
+
+  if (hasSigned(state, 'savia') && !state.saviaUsedThisTurn) {
+    state.saviaUsedThisTurn = true;
+    state.essence += 1;
+    log(state, `  ↳ [Pacto de Savia] +1 Esencia (Total: ${state.essence}).`);
+    applyPlayerDamage(state, 1, 'Pacto de Savia', true);
+    if (state.status !== 'active') return true;
   }
 
   if (state.laws.offerPain > 0) {
@@ -793,7 +885,7 @@ export function playCard(state, uid, { targetIndex = null, replaceSlotUid = null
     state.calma += def.calma;
   }
 
-  // Si un ataque también prepara Vigilia (Tejido de Nombre v2.7)
+  // Si un ataque también prepara Vigilia (Tejido de Nombre v2.8)
   if (def.vigilia) {
     state.queuedVigilias.push({
       sourceId: def.id,
@@ -853,6 +945,10 @@ export function playCard(state, uid, { targetIndex = null, replaceSlotUid = null
     isOverflow: false,
     etherea: Boolean(def.etherea)
   });
+  if (def.carve && mainRes.sealed && state.status === 'active') {
+    log(state, `  ✎ [Talla de ${def.carve.name}]`);
+    triggerSyllableDon(state, { name: `tallado: ${def.carve.name}`, donId: def.carve.donId });
+  }
   if (def.essenceOnSeal && mainRes.sealed && state.status === 'active') {
     state.essence += def.essenceOnSeal;
     log(state, `  ↳ [${def.name}] +${def.essenceOnSeal} Esencia al sellar (Total: ${state.essence}).`);
@@ -1091,6 +1187,7 @@ export function applyDamageToSyllable(
   syl.knotted = false;
   const overflow = rem - needed;
   state.sealedOrder.push(syl.name);
+  state.lastSealedKey = syl.key;
   state.sealedThisTurn += 1;
 
   const sealedCount = getSealedCount(state);
@@ -1139,6 +1236,14 @@ export function applyDamageToSyllable(
   }
 
   triggerSyllableDon(state, syl);
+  ensureValidTarget(state);
+  triggerRecruit(state, 'sello');
+  if (hasSigned(state, 'astas') && !state.astasUsedThisTurn && state.status === 'active') {
+    state.astasUsedThisTurn = true;
+    applyPlayerDamage(state, 2, 'Pacto de Astas', true);
+    etchEffect(state, 4, 'Pacto de Astas', { etherea: false });
+  }
+  if (state.status !== 'active') return { sealed: true };
   ensureValidTarget(state);
 
   if (overflow > 0) {
@@ -1198,7 +1303,7 @@ function triggerSyllableRupture(state, syl) {
       applyPlayerDamage(state, 6, 'Ruptura I. Espina', false);
       break;
     case 'damage_8':
-      applyPlayerDamage(state, 8, 'Ruptura III. Astas', false);
+      applyPlayerDamage(state, 8, `Ruptura ${syl.name}`, false);
       break;
     case 'damage_10':
       applyPlayerDamage(state, 10, 'Ruptura Cenit (Llamarada Solar)', false);
@@ -1219,11 +1324,21 @@ function triggerSyllableRupture(state, syl) {
       shuffleIntoDrawPile(state, 'despiste_persistente', 2);
       log(state, '  ↳ [Ruptura Bruma] 2 Despistes Persistentes barajados en tu mazo.');
       break;
+    case 'steal_card': {
+      const pool = [...state.drawPile, ...state.discardPile].filter((c) => CARDS[c.id].type !== 'estado');
+      if (pool.length === 0) break;
+      const stolen = pool[Math.floor(state.rng() * pool.length)];
+      state.drawPile = state.drawPile.filter((c) => c.uid !== stolen.uid);
+      state.discardPile = state.discardPile.filter((c) => c.uid !== stolen.uid);
+      log(state, `  ↳ [Ruptura Hurto] La Urraca se lleva ${CARDS[stolen.id].name}: se Agota.`);
+      exhaustCard(state, stolen);
+      break;
+    }
     case 'shield_all_open_4':
       for (const s of getOpenSyllables(state)) {
         if (!s.knotted) s.shield += 4;
       }
-      log(state, '  ↳ [Ruptura Raíz] +4 Escudo de Glamour en las demás sílabas abiertas.');
+      log(state, `  ↳ [Ruptura ${syl.name}] +4 Escudo de Glamour en las demás sílabas abiertas.`);
       break;
     case 'brote_rupture':
       for (const s of getOpenSyllables(state)) {
@@ -1396,6 +1511,12 @@ export function endTurn(state) {
     log(state, `  [Fin de turno] Agotados en mano: ${exhaustedEphemerals.join(', ')}.`);
   }
 
+  // Pacto de Corona (Expedición)
+  if (hasSigned(state, 'corona') && state.cardsPlayedThisTurn <= 2) {
+    etchEffect(state, 4, 'Pacto de Corona', { etherea: false });
+    if (state.status !== 'active') return true;
+  }
+
   // 5) Turno del Enemigo
   const intent = getCurrentIntent(state);
   const reciprocidadCount = state.pacts.filter((p) => p.id === 'ley_reciprocidad').length;
@@ -1453,6 +1574,7 @@ export function endTurn(state) {
     damageResult = applyPlayerDamage(state, intent.damage, label, false);
     if (state.status === 'active') {
       triggerReciprocidad('Ataque enemigo');
+      if (hasSigned(state, 'espina')) etchEffect(state, 2, 'Pacto de Espina', { etherea: false });
     }
   }
 

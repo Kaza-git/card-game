@@ -1,5 +1,26 @@
 # Cambios
 
+## v2.8
+
+### Expedición de prueba (pestaña nueva)
+- Recorrido: Zorro → Urraca → Tu propio Nombre → Ciervo → Fogata → Jefe. Empiezas con el mazo inicial y arrastras la Compostura. Se guarda sola entre nodos.
+- **La última sílaba que sellas decide qué te llevas.** Cada sílaba lo muestra durante el combate.
+  - Tallanombres: talla un trazo. Graba +3 y, si sella, repite el Don de esa sílaba. Una talla por carta.
+  - Tejedora: firma un pacto permanente, fuera del mazo y de las ranuras.
+  - Rastreanombres: recluta a la criatura como Familiar (coste 1). La criatura decide cuándo actúa y la sílaba, qué hace.
+- Combates normales: carta **o** Nombre. Élite: carta **y** Nombre.
+- De las 3 cartas, una sigue al arquetipo que más llevas (si llevas alguno) y el resto son al azar.
+- **Tu propio Nombre:** entregas una de tus 4 sílabas (Aliento, Sombra, Paso, Memoria) a cambio de un regalo, o lo guardas y recuperas 6 de Compostura.
+- **Enemigo nuevo:** la Urraca Ladrona (34 de Voluntad).
+
+### Provisional
+- El jefe de la expedición tiene el 55 % de su Voluntad con el Tallanombres, el 85 % con el Rastreanombres y el 100 % con la Tejedora. El del banco de pruebas no cambia.
+
+### Lo que dicen las simulaciones
+- Se llega al jefe con 29-37 de Compostura y 12-14 cartas.
+- Con el jefe completo, el bot gana el 1 % con el Tallanombres, el 58 % con la Tejedora y el 25 % con el Rastreanombres: los mazos iniciales están desequilibrados entre sí.
+- `node scripts/simulate-run.mjs` simula expediciones enteras.
+
 ## v2.7
 
 ### Nuevo héroe: el Rastreanombres
@@ -61,8 +82,7 @@ Los identificadores internos del código (`espadachin`, `estocada`, `perforar`..
 ## Pendiente
 - Cláusula de Silencio no se Agota si la sílaba se sella durante el turno enemigo.
 - Los Dones de Esencia, Calma y próximo ataque se pierden si la sílaba se sella durante el turno enemigo.
-- Decidir con cuánta Compostura se llega al jefe y ajustar su dificultad con ese dato.
-- Decidir si las recompensas favorecen el arquetipo que el jugador va montando.
+- Equilibrar los mazos iniciales para que el jefe sea el mismo con los tres héroes.
+- Más encuentros: la Audiencia y los Viejos conocidos.
 - Good Cards del Rastreanombres gana más que sus mazos temáticos (68 %). Debería ser al revés.
 - El Tallanombres queda por debajo de los otros dos con el bot buscador.
-- Idea: reclutar como Familiar al enemigo vencido.

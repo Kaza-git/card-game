@@ -93,7 +93,7 @@ export function renderSimulator(app) {
 
   return `
     <div class="panel">
-      <div class="section-eyebrow">SIMULADOR MONTE CARLO v2.7</div>
+      <div class="section-eyebrow">SIMULADOR MONTE CARLO v2.8</div>
       <p class="muted">Insignias preequipadas · Olvido (−4) · Reloj de Estación · Vigilia de umbral compartido · Dones al Sellar.</p>
       <div class="enemy-pick-list">${enemyCards}</div>
 

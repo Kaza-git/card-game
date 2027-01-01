@@ -1,5 +1,5 @@
 /**
- * Catálogo de Enemigos v2.7 — El Bosque de los Umbrales
+ * Catálogo de Enemigos v2.8 — El Bosque de los Umbrales
  * - El Señor de la Estación: 92 Voluntad (16/18/18/18/22) + Reloj de Estación (+2/ciclo de 3 turnos)
  * - Don de II. Cenit y III. Astas: +2 Voluntad a tu 1.er trazo de cada turno (resto del combate)
  * - Escudo de Glamour reactivo: sílaba abierta con más Voluntad acumulada (desempata mayor max)
@@ -64,6 +64,62 @@ export const ENEMIES = {
         damage: dmg,
         shield: { amount: 3, mode: 'most_accumulated' },
         desc: `+3 Escudo a la más tocada e inflige ${dmg} daño.`
+      };
+    }
+  },
+
+  urraca: {
+    id: 'urraca',
+    name: 'La Urraca Ladrona',
+    icon: '🐦‍⬛',
+    nodeLabel: 'Expedición',
+    summary: '3 sílabas · 34 Vol · Roba cartas y las esconde.',
+    supportsVeil: false,
+    hasSeasonClock: false,
+    syllables: [
+      {
+        key: 'brillo',
+        name: 'I. Brillo',
+        max: 10,
+        lockedUntil: 0,
+        effectId: 'shield_all_open_4',
+        desc: '+4 Escudo en demás abiertas.',
+        donId: 'don_calma_4',
+        donDesc: 'Don: +4 Calma inmediata.'
+      },
+      {
+        key: 'hurto',
+        name: 'II. Hurto',
+        max: 11,
+        lockedUntil: 0,
+        effectId: 'steal_card',
+        desc: 'Agota 1 carta al azar de tu mazo este combate.',
+        donId: 'don_essence_1',
+        donDesc: 'Don: +1 Esencia inmediata.'
+      },
+      {
+        key: 'canto',
+        name: 'III. Canto',
+        max: 13,
+        lockedUntil: 0,
+        effectId: 'damage_8',
+        desc: 'Graznido: 8 daño inmediato.',
+        donId: 'don_first_atk_2',
+        donDesc: 'Don: +2 Vol al 1.er trazo/turno.'
+      }
+    ],
+    getIntent(turn, sealed) {
+      if ((turn - 1) % 2 === 0) {
+        const dmg = 5 + 2 * sealed;
+        return { id: 'picotazo', name: 'Picotazo', damage: dmg, desc: `Inflige ${dmg} daño.` };
+      }
+      const dmg = 3 + 1 * sealed;
+      return {
+        id: 'aleteo',
+        name: 'Aleteo Brillante',
+        damage: dmg,
+        addEphemeralDespiste: 1,
+        desc: `Inflige ${dmg} daño y baraja 1 Despiste Efímero.`
       };
     }
   },
@@ -244,4 +300,4 @@ export const ENEMIES = {
   }
 };
 
-export const ENEMY_ORDER = ['zorro', 'ciervo', 'jefe'];
+export const ENEMY_ORDER = ['zorro', 'urraca', 'ciervo', 'jefe'];
