@@ -1,6 +1,6 @@
 /**
- * Catálogo de Héroes e Insignias de Clase v2.6 (Ranura propia, preequipadas desde Turno 1).
- * Sincronizado con el Documento de Diseño v2.6 (Secciones 6, 7, 10 y 12).
+ * Catálogo de Héroes e Insignias de Clase v2.7 (Ranura propia, preequipadas desde Turno 1).
+ * Sincronizado con el Documento de Diseño v2.7 (Secciones 6, 7, 10 y 12).
  */
 
 export const HEROES = {
@@ -33,7 +33,22 @@ export const HEROES = {
       activateLabel: '🏆 Cáliz',
       desc: 'Activar (0): Ganas 2 de Calma. A partir del Turno 2, si no sellaste ninguna sílaba en tu turno anterior, ganas además +1 de Esencia.'
     }
+  },
+  rastreanombres: {
+    id: 'rastreanombres',
+    name: 'Rastreanombres',
+    shortName: 'Rastreanombres',
+    icon: '🦉',
+    tagline: 'Familiares, talismanes y fuerza que crece con lo que se Agota.',
+    insignia: {
+      id: 'buho_musgo',
+      name: 'Búho de Musgo',
+      icon: '🦉',
+      activatable: true,
+      activateLabel: '🦉 Búho',
+      desc: 'Activar (0): Graba 1 de Voluntad Etérea al objetivo (2 si tienes un Familiar). Pasiva: al ofrendar un Permanente, ganas 2 de Calma.'
+    }
   }
 };
 
-export const HERO_ORDER = ['espadachin', 'tejedora'];
+export const HERO_ORDER = ['espadachin', 'tejedora', 'rastreanombres'];

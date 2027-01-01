@@ -1,22 +1,24 @@
-# El Bosque de los Umbrales — Sandbox v2.6 & Simulador Monte Carlo
+# El Bosque de los Umbrales — Sandbox v2.7 & Simulador Monte Carlo
 
-Prototipo web modular (ES Modules nativos, cero dependencias) y simulador Monte Carlo para **El Bosque de los Umbrales**, sincronizado con el **Documento de Diseño v2.6**:
+Prototipo web modular (ES Modules nativos, cero dependencias) y simulador Monte Carlo para **El Bosque de los Umbrales**, sincronizado con el **Documento de Diseño v2.7**:
 
-- **2 Héroes equilibrados y simulables:** **El Tallanombres** y **La Tejedora de Pactos** (con **Vigilia (X) de umbral compartido** y **Anudar**).
-- **Insignias de Clase preequipadas** en ranura propia desde el Turno 1 (*Buril de Hierro Frío* y *Cáliz de Rocío*), inmunes a *Desgarro del Trono*.
-- **Reglas globales v2.6:**
+- **3 héroes jugables y simulables:** **El Tallanombres**, **La Tejedora de Pactos** (con **Vigilia (X) de umbral compartido** y **Anudar**) y **El Rastreanombres** (Familiar, **Voluntad Etérea** y pila de Agotadas; ver `docs/RASTREANOMBRES.md`).
+- **Insignias de Clase preequipadas** en ranura propia desde el Turno 1 (*Buril de Hierro Frío*, *Cáliz de Rocío* y *Búho de Musgo*), inmunes a *Desgarro del Trono*.
+- **Reglas globales v2.7:**
   - **Olvido:** toda sílaba abierta y empezada que no toques en todo el turno pierde **4 de Voluntad** (Anudar lo evita).
   - **Buril de Hierro Frío:** si su trazo sella, robas 1 carta y el enemigo hace **3 menos de daño** ese turno.
   - **Dones al Sellar:** recompensas tácticas al sellar (también se cobran si anulas la ruptura con *Ley de Silencio* o *Cláusula de Silencio*).
   - **Escudo de Glamour reactivo:** apunta siempre a la sílaba abierta con más Voluntad acumulada (desempata mayor máximo; ignora sílabas Anudadas).
   - **Reloj de Estación (Jefe Final):** *El Señor de la Estación* (92 Vol) gana **+2 de daño permanente** al completar cada ciclo de 3 turnos (T4: +2, T7: +4, T10: +6).
-- **Simulador Monte Carlo v2.6** en navegador y en Node.js (`scripts/simulate.mjs`) con inspector de partidas turno a turno.
+- **Simulador Monte Carlo v2.7** en navegador y en Node.js (`scripts/simulate.mjs`) con inspector de partidas turno a turno.
+- **Dos bots:** el *clásico* (reglas a mano, rápido, solo Tallanombres y Tejedora) y el *buscador* (prueba turnos al azar, sirve para todos). Para comparar héroes usa `--bot=busqueda`.
 
 ## Estructura del proyecto
 
 ```text
-bosque-de-los-umbrales-v2.6/
+bosque-de-los-umbrales-v2.7/
 ├── CHANGELOG.md             # Cambios por versión y pendientes
+├── docs/RASTREANOMBRES.md   # Reglas y cartas del Rastreanombres
 ├── index.html               # App-Shell móvil/escritorio (HUD fijo)
 ├── styles.css               # Tema Fey luminoso + layout responsive
 ├── scripts/
@@ -24,13 +26,14 @@ bosque-de-los-umbrales-v2.6/
 └── src/
     ├── data/
     │   ├── heroes.js        # Héroes e Insignias de Clase preequipadas
-    │   ├── cards.js         # Catálogo v2.6: Tallanombres + Tejedora + Estados
+    │   ├── cards.js         # Catálogo v2.7: 3 héroes + Estados
     │   ├── enemies.js       # Zorro v2, Ciervo de Ámbar y Señor de la Estación (92 Vol)
-    │   └── presets.js       # 8 mazos predefinidos (Iniciales + 6 Finales v2.6)
+    │   └── presets.js       # 12 mazos predefinidos (3 Iniciales + 9 Finales)
     ├── engine/
     │   ├── utils.js         # Barajado y helpers puros
-    │   ├── combat.js        # Motor de combate v2.6 100% desacoplado del DOM
-    │   └── bot.js           # IA táctica v2.6 (Tallanombres + Tejedora) + Monte Carlo
+    │   ├── combat.js        # Motor de combate v2.7 100% desacoplado del DOM
+    │   ├── bot.js           # Bot clásico (Tallanombres + Tejedora) + Monte Carlo
+    │   └── searchBot.js     # Bot buscador para cualquier héroe
     └── ui/
         ├── app.js           # Controlador principal y delegación de eventos
         ├── renderCombat.js  # Mesa, Insignia, HUD fijo, Vigilia, sílabas y mano
@@ -43,7 +46,7 @@ bosque-de-los-umbrales-v2.6/
 1. Descomprime el contenido en la raíz de tu repositorio `card-game` (`index.html`, `styles.css`, `src/`, `scripts/`, `README.md`) y sube los cambios:
    ```bash
    git add .
-   git commit -m "v2.6: El Espadachin pasa a ser el Tallanombres"
+   git commit -m "v2.7: Nuevo heroe Rastreanombres"
    git push
    ```
 2. En GitHub ve a **Settings → Pages → Build and deployment**: elige `Deploy from a branch`, rama `main` y carpeta `/ (root)`.

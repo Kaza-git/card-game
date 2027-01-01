@@ -1,5 +1,5 @@
 /**
- * Motor de Combate Puro v2.6 — El Bosque de los Umbrales
+ * Motor de Combate Puro v2.7 — El Bosque de los Umbrales
  * - Insignia de Clase preequipada en ranura fija (Buril de Hierro Frío / Cáliz de Rocío)
  * - Olvido: una sílaba abierta y empezada que no tocas en todo el turno pierde 4 de Voluntad (Anudar lo evita)
  * - Reloj de Estación (Jefe Final: +2 daño permanente cada ciclo de 3 turnos)
@@ -127,6 +127,11 @@ export function createCombatState({
     },
     nextTurnZeroEssence: false,
 
+    // Rastreanombres
+    familiar: null,
+    exhaustedThisTurn: 0,
+    familiarUsedThisTurn: false,
+
     // Decisiones pendientes
     pending: null,
 
@@ -136,7 +141,7 @@ export function createCombatState({
 
   log(
     state,
-    `=== PLAYTEST v2.6: ${heroDef.name} (${heroDef.insignia.name}) vs ${enemyDef.name}${state.veilEnabled ? ' [Bajo el Velo]' : ''} ===`
+    `=== PLAYTEST v2.7: ${heroDef.name} (${heroDef.insignia.name}) vs ${enemyDef.name}${state.veilEnabled ? ' [Bajo el Velo]' : ''} ===`
   );
   log(state, `Mazo (${deckCardIds.length} cartas): ${formatDeckSummary(deckCardIds, CARDS)}`);
 
@@ -186,6 +191,70 @@ export function getSeasonClockBonus(state) {
   const enemyDef = ENEMIES[state.enemyId];
   if (!enemyDef || !enemyDef.hasSeasonClock) return 0;
   return Math.floor((Math.max(1, state.turn) - 1) / 3) * 2;
+}
+
+// === Rastreanombres: pila de Agotadas, Voluntad Etérea y Familiar ===
+
+/** Cartas propias en la pila de Agotadas (los Despistes no cuentan). */
+export function getOwnExhaustedCount(state) {
+  return state.exhaustPile.filter((c) => CARDS[c.id].type !== 'estado').length;
+}
+
+function getPackBonus(state) {
+  return state.pacts.reduce((acc, p) => acc + (CARDS[p.id].packBonus || 0), 0);
+}
+
+/**
+ * Graba Voluntad de un efecto automático (Búho, Familiar, Talismán...).
+ * La Etérea ignora el Escudo de Glamour, pero no cuenta como toque contra el Olvido.
+ */
+function etchEffect(state, amount, sourceName, { etherea = true, index = null } = {}) {
+  if (state.status !== 'active' || amount <= 0) return;
+  if (index === null) ensureValidTarget(state);
+  const idx = index ?? state.selectedTarget;
+  const syl = state.syllables[idx];
+  if (!syl || syl.sealed || syl.locked) return;
+  log(state, `  ↳ [${sourceName}] Graba ${amount} de Voluntad${etherea ? ' Etérea' : ''} en ${syl.name}.`);
+  applyDamageToSyllable(state, idx, amount, { isOverflow: true, etherea, countsAsTouch: !etherea });
+}
+
+/** Mueve una carta a la pila de Agotadas y dispara lo que dependa de ello. */
+function exhaustCard(state, inst) {
+  state.exhaustPile.push({ uid: inst.uid, id: inst.id });
+  if (CARDS[inst.id].type === 'estado') return;
+  state.exhaustedThisTurn += 1;
+  for (const pact of [...state.pacts]) {
+    const def = CARDS[pact.id];
+    if (!def.exhaustEtch || state.status !== 'active') continue;
+    state.calma += 2;
+    log(state, `  ↳ [${def.name}] +2 Calma (Total: ${state.calma}).`);
+    etchEffect(state, def.exhaustEtch, def.name);
+  }
+}
+
+/** Reacciones del Familiar a jugar una carta. */
+function triggerFamiliarOnPlay(state, def) {
+  if (state.status !== 'active' || !state.familiar) return;
+  const fam = CARDS[state.familiar.id];
+  const amount = (fam.familiarEtch || 0) + getPackBonus(state);
+  if (fam.id === 'liebre' && !state.familiarUsedThisTurn && state.cardsPlayedThisTurn === 3) {
+    state.familiarUsedThisTurn = true;
+    const mainIdx = state.selectedTarget;
+    etchEffect(state, amount, fam.name);
+    const other = getOpenSyllables(state).find((x) => x.index !== mainIdx);
+    if (other) etchEffect(state, 1, fam.name, { index: other.index });
+  } else if ((fam.baseId || fam.id) === 'zorro_zarza' && def.subtype === 'ataque') {
+    etchEffect(state, amount, fam.name);
+  }
+}
+
+function triggerFamiliarOnOffer(state) {
+  if (state.status !== 'active' || state.familiar?.id !== 'polilla' || state.familiarUsedThisTurn) return;
+  const fam = CARDS[state.familiar.id];
+  state.familiarUsedThisTurn = true;
+  state.calma += 2;
+  log(state, `  ↳ [${fam.name}] +2 Calma (Total: ${state.calma}).`);
+  etchEffect(state, fam.familiarEtch + getPackBonus(state), fam.name);
 }
 
 export function hasEquip(state, cardId) {
@@ -262,6 +331,8 @@ export function startTurn(state) {
   state.doubleNextAttack = false;
   state.enemyDamageReductionThisTurn = 0;
   state.queuedVigilias = [];
+  state.exhaustedThisTurn = 0;
+  state.familiarUsedThisTurn = false;
 
   for (const eq of state.equipment) eq.usedThisTurn = false;
   for (const s of state.syllables) {
@@ -282,6 +353,11 @@ export function startTurn(state) {
     log(state, '  [Peso del Claro] Empiezas con 0 de Esencia base este turno.');
   } else {
     state.essence = 1;
+  }
+
+  if (getPackBonus(state) > 0 && state.familiar) {
+    state.essence += 1;
+    log(state, `  [Pacto de la Manada] +1 Esencia (Total: ${state.essence}).`);
   }
 
   if (state.storedEssence > 0) {
@@ -352,6 +428,8 @@ export function computeAttackPreview(state, cardId) {
   if (def.damagePerTablePermanent) {
     base += def.damagePerTablePermanent * getTablePermanentCount(state);
   }
+  if (def.familiarDamage && state.familiar) base += def.familiarDamage;
+  if (def.damagePerExhausted) base += def.damagePerExhausted * getOwnExhaustedCount(state);
   if (def.soloBonus && getOpenSyllables(state).length === 1) {
     base += def.soloBonus;
   }
@@ -393,6 +471,9 @@ export function activateInsignia(state) {
   if (state.insignia.id === 'espada_hierro_frio') {
     state.insigniaEspadaActive = true;
     log(state, `[Insignia] Buril de Hierro Frío -> +1 Voluntad al próximo trazo (si sella: roba 1 y -${ESPADA_STAGGER} al daño enemigo).`);
+  } else if (state.insignia.id === 'buho_musgo') {
+    log(state, '[Insignia] Búho de Musgo.');
+    etchEffect(state, 1 + (state.familiar ? 1 : 0) + getPackBonus(state), 'Búho de Musgo');
   } else if (state.insignia.id === 'caliz_rocio') {
     state.calma += 2;
     if (state.turn >= 2 && !state.sealedLastTurn) {
@@ -448,6 +529,17 @@ export function activateEquipment(state, uid) {
   if (!canActivateEquipment(state, uid)) return false;
   const eq = state.equipment.find((e) => e.uid === uid);
   eq.usedThisTurn = true;
+  const eqDef = CARDS[eq.id];
+  if (eqDef.activateEtch) {
+    log(state, `[Activar] ${eqDef.name}.`);
+    etchEffect(state, eqDef.activateEtch, eqDef.name, { etherea: false });
+  }
+  if (eqDef.activateExhausts) {
+    state.essence += 1;
+    state.equipment = state.equipment.filter((e) => e.uid !== uid);
+    log(state, `[Activar] ${eqDef.name} -> +1 Esencia (Total: ${state.essence}) y se Agota.`);
+    exhaustCard(state, eq);
+  }
   if (eq.id === 'piedra_alba' || eq.id === 'reloj_rocio') {
     state.essence += 1;
     log(state, `[Activar] ${CARDS[eq.id].name} -> +1 Esencia (Total: ${state.essence}).`);
@@ -468,8 +560,13 @@ export function offerCard(state, uid) {
   state.offersThisTurn += 1;
 
   if (def.offerExhausts) {
-    state.exhaustPile.push(inst);
     log(state, `[Ofrenda] ${def.name} (Agotada) -> +${def.offer} Esencia (Total: ${state.essence})`);
+    if (state.insignia.id === 'buho_musgo') {
+      state.calma += 2;
+      log(state, `  ↳ [Búho de Musgo] +2 Calma (Total: ${state.calma}).`);
+    }
+    exhaustCard(state, inst);
+    if (state.status !== 'active') return true;
   } else {
     state.discardPile.push(inst);
     log(state, `[Ofrenda] ${def.name} -> +${def.offer} Esencia (Total: ${state.essence})`);
@@ -482,11 +579,18 @@ export function offerCard(state, uid) {
 
   if (def.offerEffect === 'next_attack_plus_2') {
     state.nextAttackBonus += 2;
-    log(state, '  ↳ Efecto Trazo Fluido: próximo trazo gana +2 de Voluntad.');
+    log(state, `  ↳ Efecto ${def.name}: próximo trazo gana +2 de Voluntad.`);
   } else if (def.offerEffect === 'draw_1') {
     log(state, `  ↳ Efecto ${def.name}: robas 1 carta.`);
     drawCards(state, 1, true);
+  } else if (def.offerEffect === 'etch') {
+    etchEffect(state, def.offerEtch, def.name);
   }
+  if (def.offerCalma) {
+    state.calma += def.offerCalma;
+    log(state, `  ↳ Efecto ${def.name}: +${def.offerCalma} Calma (Total: ${state.calma}).`);
+  }
+  triggerFamiliarOnOffer(state);
 
   return true;
 }
@@ -530,6 +634,17 @@ export function playCard(state, uid, { targetIndex = null, replaceSlotUid = null
   state.essence -= def.cost;
   state.cardsPlayedThisTurn += 1;
 
+  if (def.type === 'familiar') {
+    if (state.familiar) {
+      state.discardPile.push(state.familiar);
+      log(state, `[Mesa] ${CARDS[state.familiar.id].name} deja su sitio y va al descarte.`);
+    }
+    state.familiar = { uid: inst.uid, id: inst.id };
+    log(state, `[Jugar] ${def.name} (Coste ${def.cost}) -> Familiar en mesa.`);
+    triggerFamiliarOnPlay(state, def);
+    return true;
+  }
+
   if (def.type === 'equipo') {
     state.equipment.push({ uid: inst.uid, id: inst.id, usedThisTurn: false });
     log(state, `[Jugar] ${def.name} (Coste ${def.cost}) -> Equipado en mesa.`);
@@ -538,6 +653,7 @@ export function playCard(state, uid, { targetIndex = null, replaceSlotUid = null
       log(state, `  ↳ [${def.name}] +${def.calmaOnPlay} Calma al bajarla (Total: ${state.calma}).`);
     }
     checkGuantelete(state);
+    triggerFamiliarOnPlay(state, def);
     return true;
   }
 
@@ -545,6 +661,7 @@ export function playCard(state, uid, { targetIndex = null, replaceSlotUid = null
     state.pacts.push({ uid: inst.uid, id: inst.id });
     log(state, `[Jugar] ${def.name} (Coste ${def.cost}) -> Pacto activo en mesa.`);
     checkGuantelete(state);
+    triggerFamiliarOnPlay(state, def);
     return true;
   }
 
@@ -552,6 +669,11 @@ export function playCard(state, uid, { targetIndex = null, replaceSlotUid = null
 
   // Acciones NO ataque
   if (def.subtype !== 'ataque') {
+    if (def.hero === 'rastreanombres') {
+      playTrackerAction(state, inst, def);
+      triggerFamiliarOnPlay(state, def);
+      return true;
+    }
     destinationPile.push(inst);
 
     if (def.id === 'afilar' || def.id === 'afilar_plus') {
@@ -671,7 +793,7 @@ export function playCard(state, uid, { targetIndex = null, replaceSlotUid = null
     state.calma += def.calma;
   }
 
-  // Si un ataque también prepara Vigilia (Tejido de Nombre v2.6)
+  // Si un ataque también prepara Vigilia (Tejido de Nombre v2.7)
   if (def.vigilia) {
     state.queuedVigilias.push({
       sourceId: def.id,
@@ -720,14 +842,22 @@ export function playCard(state, uid, { targetIndex = null, replaceSlotUid = null
   }
   checkGuantelete(state);
 
+  // Los efectos del Rastreanombres siguen al objetivo del trazo
+  if (state.heroId === 'rastreanombres') state.selectedTarget = tIdx;
   const mainRes = applyDamageToSyllable(state, tIdx, damage, {
     perforar,
     sourceCardId: def.id,
     espadaDraw: espadaWasActive,
     calmaOnSeal: def.calmaOnSeal || 0,
     cannotSeal: Boolean(def.cannotSeal),
-    isOverflow: false
+    isOverflow: false,
+    etherea: Boolean(def.etherea)
   });
+  if (def.essenceOnSeal && mainRes.sealed && state.status === 'active') {
+    state.essence += def.essenceOnSeal;
+    log(state, `  ↳ [${def.name}] +${def.essenceOnSeal} Esencia al sellar (Total: ${state.essence}).`);
+  }
+  triggerFamiliarOnPlay(state, def);
 
   if (state.status === 'active' && !targetSyl.sealed) {
     if (def.revealsVeil && targetSyl.veiled) {
@@ -796,12 +926,62 @@ function checkGuantelete(state) {
   }
 }
 
+/** Acciones del Rastreanombres que no graban Voluntad directamente. */
+function playTrackerAction(state, inst, def) {
+  log(state, `[Jugar] ${def.name} (Coste ${def.cost}).`);
+  if (def.exhaustOnPlay) exhaustCard(state, inst);
+  else state.discardPile.push(inst);
+  if (state.status !== 'active') return;
+
+  let calma = def.calma || 0;
+  if (def.calmaIfExhausted && state.exhaustedThisTurn > 0) calma += def.calmaIfExhausted;
+  if (def.calmaPerExhausted) {
+    calma += Math.min(def.calmaPerExhaustedMax, def.calmaPerExhausted * getOwnExhaustedCount(state));
+  }
+  if (calma > 0) {
+    state.calma += calma;
+    log(state, `  ↳ +${calma} Calma (Total: ${state.calma}).`);
+  }
+  if (def.drawThenExhaust) {
+    drawCards(state, 2, true);
+    if (state.hand.length > 0) state.pending = { type: 'discard', count: 1, exhaustAny: true };
+  }
+  if (def.recoversPermanent) {
+    state.essence += 1;
+    log(state, `  ↳ +1 Esencia (Total: ${state.essence}).`);
+    if (getRecoverableCards(state).length > 0) state.pending = { type: 'recover' };
+    else drawCards(state, 2, true);
+  }
+}
+
+export function getRecoverableCards(state) {
+  return state.exhaustPile.filter((c) => CARDS[c.id].offerExhausts);
+}
+
+export function resolveRecover(state, uid) {
+  if (!state.pending || state.pending.type !== 'recover') return false;
+  if (!getRecoverableCards(state).some((c) => c.uid === uid)) return false;
+  const idx = state.exhaustPile.findIndex((c) => c.uid === uid);
+  const [inst] = state.exhaustPile.splice(idx, 1);
+  state.hand.push(inst);
+  state.pending = null;
+  log(state, `  ↳ [Llamada de Retorno] ${CARDS[inst.id].name} vuelve a tu mano.`);
+  return true;
+}
+
 export function resolveDiscard(state, uid) {
   if (!state.pending || state.pending.type !== 'discard') return false;
   const idx = state.hand.findIndex((c) => c.uid === uid);
   if (idx === -1) return false;
   const [inst] = state.hand.splice(idx, 1);
   const def = CARDS[inst.id];
+  if (state.pending.exhaustAny) {
+    state.pending.count -= 1;
+    if (state.pending.count <= 0) state.pending = null;
+    log(state, `  ↳ [Sendero Limpio] ${def.name} se Agota.`);
+    exhaustCard(state, inst);
+    return true;
+  }
   if (state.pending.exhaustDespiste && def.type === 'estado') {
     state.exhaustPile.push(inst);
     log(state, `  ↳ [Archivo de Nombres] ${def.name} descartado y AGOTADO permanentemente.`);
@@ -855,6 +1035,8 @@ export function applyDamageToSyllable(
     espadaDraw = false,
     calmaOnSeal = 0,
     cannotSeal = false,
+    etherea = false,
+    countsAsTouch = true,
     isOverflow = false
   } = {}
 ) {
@@ -875,10 +1057,10 @@ export function applyDamageToSyllable(
     log(state, `  ↳ [Velo Rasgado] ${syl.name} revelada: ${syl.desc} (${syl.donDesc})`);
   }
 
-  syl.touched = true;
+  if (countsAsTouch) syl.touched = true;
 
   let rem = amount;
-  if (syl.shield > 0) {
+  if (syl.shield > 0 && !etherea) {
     const absorbed = Math.min(syl.shield, rem);
     syl.shield -= absorbed;
     rem -= absorbed;
@@ -941,15 +1123,16 @@ export function applyDamageToSyllable(
   }
 
   const hasClausula = hasPact(state, 'clausula_silencio');
-  const silenceIdx = state.pacts.findIndex((p) => p.id === 'ley_silencio');
+  const silenceIdx = state.pacts.findIndex((p) => p.id === 'ley_silencio' || CARDS[p.id].silencesRupture);
 
   if (hasClausula) {
     state.clausulaTriggeredThisTurn = true;
     log(state, `  ↳ [Cláusula de Silencio] Anula la ruptura de ${syl.name} (se agotará al fin de turno).`);
   } else if (silenceIdx !== -1) {
     const [sil] = state.pacts.splice(silenceIdx, 1);
-    state.exhaustPile.push({ uid: sil.uid, id: sil.id });
-    log(state, `  ↳ [Ley de Silencio] Anula la ruptura de ${syl.name} y se Agota.`);
+    log(state, `  ↳ [${CARDS[sil.id].name}] Anula la ruptura de ${syl.name} y se Agota.`);
+    exhaustCard(state, sil);
+    if (state.status !== 'active') return { sealed: true };
   } else {
     triggerSyllableRupture(state, syl);
     if (state.status !== 'active') return { sealed: true };
@@ -1059,6 +1242,11 @@ function triggerSyllableRupture(state, syl) {
       break;
     case 'solsticio_rupture': {
       const returned = [];
+      if (state.familiar) {
+        returned.push(CARDS[state.familiar.id].name);
+        state.discardPile.push(state.familiar);
+        state.familiar = null;
+      }
       while (state.equipment.length > 0) {
         const eq = state.equipment.pop();
         state.discardPile.push({ uid: eq.uid, id: eq.id });

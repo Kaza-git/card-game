@@ -1,5 +1,5 @@
 /**
- * Bot Táctico v2.6 & Simulador Monte Carlo — El Bosque de los Umbrales
+ * Bot Táctico v2.7 & Simulador Monte Carlo — El Bosque de los Umbrales
  * Pilota al Tallanombres y a La Tejedora de Pactos respetando
  * Bajo el Velo, Insignias, Olvido (-4), Reloj de Estación, Anudar, Dones y Vigilia compartida.
  */
@@ -27,6 +27,7 @@ import {
   resolvePerforarTarget,
   endTurn
 } from './combat.js';
+import { runSearchBotGame } from './searchBot.js';
 
 /** Sílaba a la mitad o más: al bot le interesa rematarla. */
 function isHalfDone(syl) {
@@ -583,9 +584,11 @@ export function runSingleBotGame({
   enemyId,
   deckCardIds,
   veilEnabled = true,
-  recordLog = false
+  recordLog = false,
+  hp = null
 }) {
   const state = createCombatState({ heroId, enemyId, deckCardIds, veilEnabled, recordLog });
+  if (hp !== null) state.hp = Math.min(hp, state.maxHp);
   let turnGuard = 0;
   while (state.status === 'active' && turnGuard++ < 30) {
     playBotTurn(state);
@@ -597,9 +600,44 @@ export function runSingleBotGame({
   return state;
 }
 
-export function runMonteCarlo({ enemyId, decks, runsPerDeck = 1000, veilEnabled = true }) {
+/** El bot clásico solo conoce al Tallanombres y a la Tejedora. */
+function needsSearchBot(heroId) {
+  return heroId === 'rastreanombres';
+}
+
+export function runBotGame({ botMode = 'clasico', ...options }) {
+  return botMode === 'busqueda' || needsSearchBot(options.heroId)
+    ? runSearchBotGame(options)
+    : runSingleBotGame(options);
+}
+
+export function runMonteCarlo(options) {
+  const steps = monteCarloSteps(options);
+  let step = steps.next();
+  while (!step.done) step = steps.next();
+  return step.value;
+}
+
+/** Igual que runMonteCarlo, pero cede el control para no congelar la pantalla. */
+export async function runMonteCarloAsync(options, onProgress = () => {}) {
+  const steps = monteCarloSteps(options);
+  let lastPause = performance.now();
+  let step = steps.next();
+  while (!step.done) {
+    if (performance.now() - lastPause > 60) {
+      onProgress(step.value);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      lastPause = performance.now();
+    }
+    step = steps.next();
+  }
+  return step.value;
+}
+
+function* monteCarloSteps({ enemyId, decks, runsPerDeck = 1000, veilEnabled = true, botMode = 'clasico', hp = null }) {
   const t0 = performance.now();
   const results = [];
+  let gamesDone = 0;
 
   for (const deck of decks) {
     let wins = 0;
@@ -611,7 +649,9 @@ export function runMonteCarlo({ enemyId, decks, runsPerDeck = 1000, veilEnabled 
     const defeatCauses = new Map();
 
     for (let i = 0; i < runsPerDeck; i++) {
-      const st = runSingleBotGame({
+      const st = runBotGame({
+        botMode,
+        hp,
         heroId: deck.heroId || 'espadachin',
         enemyId,
         deckCardIds: deck.cardIds,
@@ -639,6 +679,9 @@ export function runMonteCarlo({ enemyId, decks, runsPerDeck = 1000, veilEnabled 
         if (won) entry.wins += 1;
         firstSyllableStats.set(first, entry);
       }
+
+      gamesDone += 1;
+      yield gamesDone / (runsPerDeck * decks.length);
     }
 
     const topCause = Array.from(defeatCauses.entries()).sort((a, b) => b[1] - a[1])[0];
@@ -651,6 +694,7 @@ export function runMonteCarlo({ enemyId, decks, runsPerDeck = 1000, veilEnabled 
     results.push({
       name: deck.name,
       heroId: deck.heroId || 'espadachin',
+      bot: botMode === 'busqueda' || needsSearchBot(deck.heroId) ? 'busqueda' : 'clasico',
       runs: runsPerDeck,
       wins,
       winrate: Math.round((wins / runsPerDeck) * 100),
@@ -683,7 +727,7 @@ export function formatSimulationMarkdown(report, fogataEnabled = false) {
     .join(' ');
 
   const lines = [
-    `### 🤖 Simulación Monte Carlo v2.6 vs ${report.enemyName}${flags ? ' ' + flags : ''}`,
+    `### 🤖 Simulación Monte Carlo v2.7 vs ${report.enemyName}${flags ? ' ' + flags : ''}`,
     `*${report.totalRuns} partidas simuladas (${report.runsPerDeck} por mazo) en ${report.elapsedMs} ms*`,
     '',
     '| Mazo | Winrate | Turnos (Tot/Vic) | Compostura (Vic) | Pico Daño/T | 1.ª Sílaba (WR%) | Causa derrota |',
@@ -694,6 +738,9 @@ export function formatSimulationMarkdown(report, fogataEnabled = false) {
     lines.push(
       `| **${r.name}** | ${r.wins}/${r.runs} (${r.winrate}%) | ${r.avgTurns} / ${r.avgWinTurns} | ${r.avgWinHp}/40 | ${r.avgPeak} | ${r.firstSummary} | ${r.topCause} |`
     );
+  }
+  if (new Set(report.results.map((r) => r.bot)).size > 1) {
+    lines.push('', '*Ojo: el Rastreanombres usa el bot buscador y los demás el clásico. Para comparar héroes, usa el buscador en todos.*');
   }
   return lines.join('\n');
 }

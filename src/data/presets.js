@@ -1,5 +1,5 @@
 /**
- * Mazos Predefinidos v2.6 — Tallanombres y La Tejedora de Pactos
+ * Mazos Predefinidos v2.7 — Tallanombres y La Tejedora de Pactos
  * (Las Insignias están preequipadas fuera del mazo; los iniciales tienen 10 cartas).
  */
 
@@ -134,7 +134,7 @@ export const PRESETS = {
   tej_hibrido: {
     id: 'tej_hibrido',
     hero: 'tejedora',
-    name: 'Híbrido Tejedora v2.6 (15)',
+    name: 'Híbrido Tejedora v2.7 (15)',
     tag: 'Final',
     isFinalPreset: true,
     cards: {
@@ -151,12 +151,90 @@ export const PRESETS = {
       archivo_nombres: 1,
       cierre_cascada: 1
     }
+  },
+
+  // === RASTREANOMBRES ===
+  ras_starter: {
+    id: 'ras_starter',
+    hero: 'rastreanombres',
+    name: 'Inicial Rastreanombres (10)',
+    tag: 'Nodo 1',
+    cards: {
+      rastro: 3,
+      hojarasca: 3,
+      tal_bellota: 2,
+      liebre: 1,
+      eco_sendero: 1
+    }
+  },
+  ras_vinculo: {
+    id: 'ras_vinculo',
+    hero: 'rastreanombres',
+    name: 'Vínculo Salvaje Final (15)',
+    tag: 'Final',
+    isFinalPreset: true,
+    cards: {
+      rastro: 2,
+      hojarasca: 2,
+      tal_bellota: 1,
+      liebre: 1,
+      eco_sendero: 1,
+      vuelo: 2,
+      zorro_zarza: 1,
+      polilla: 1,
+      pacto_manada: 1,
+      sendero_limpio: 1,
+      tributo: 1,
+      refugio_helecho: 1
+    }
+  },
+  ras_recuerdos: {
+    id: 'ras_recuerdos',
+    hero: 'rastreanombres',
+    name: 'Senda de Recuerdos Final (15)',
+    tag: 'Final',
+    isFinalPreset: true,
+    cards: {
+      rastro: 2,
+      hojarasca: 2,
+      tal_bellota: 2,
+      eco_sendero: 1,
+      tal_espino: 2,
+      reliquia_eco: 1,
+      pacto_ceniza: 1,
+      memoria: 1,
+      sendero_limpio: 1,
+      tributo: 1,
+      llamada: 1
+    }
+  },
+  ras_hibrido: {
+    id: 'ras_hibrido',
+    hero: 'rastreanombres',
+    name: 'Good Cards Rastreanombres (15)',
+    tag: 'Final',
+    isFinalPreset: true,
+    cards: {
+      rastro: 2,
+      hojarasca: 2,
+      tal_bellota: 2,
+      liebre: 1,
+      eco_sendero: 1,
+      vuelo: 1,
+      polilla: 1,
+      tal_espino: 1,
+      reliquia_eco: 1,
+      sendero_limpio: 1,
+      tributo: 1,
+      refugio_helecho: 1
+    }
   }
 };
 
 export const FINAL_PRESETS_BY_HERO = {
   espadachin: ['esp_hoja', 'esp_aluvion', 'esp_good'],
-  tejedora: ['tej_arquitecta', 'tej_espejo', 'tej_hibrido']
+  tejedora: ['tej_arquitecta', 'tej_espejo', 'tej_hibrido'],
+  rastreanombres: ['ras_vinculo', 'ras_recuerdos', 'ras_hibrido']
 };
 
 export function getPresetsByHero(heroId) {
@@ -168,7 +246,13 @@ const FOGATA_UPGRADE_PRIORITY = [
   ['reflejo', 'reflejo_plus'],
   ['decreto_corte', 'decreto_corte_plus'],
   ['pacto_espejo', 'pacto_espejo_plus'],
-  ['cierre_cascada', 'cierre_cascada_plus']
+  ['cierre_cascada', 'cierre_cascada_plus'],
+  ['memoria', 'memoria_plus'],
+  ['pacto_ceniza', 'pacto_ceniza_plus'],
+  ['zorro_zarza', 'zorro_zarza_plus'],
+  ['pacto_manada', 'pacto_manada_plus'],
+  ['llamada', 'llamada_plus'],
+  ['reliquia_eco', 'reliquia_eco_plus']
 ];
 
 export function expandDeckMap(deckMap, applyFogata = false) {

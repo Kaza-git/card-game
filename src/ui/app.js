@@ -7,13 +7,14 @@ import {
   playCard,
   resolveDiscard,
   resolvePerforarTarget,
+  resolveRecover,
   resolveReplace,
   cancelPendingReplace,
   endTurn
 } from '../engine/combat.js';
 import {
-  runMonteCarlo,
-  runSingleBotGame,
+  runMonteCarloAsync,
+  runBotGame,
   formatSimulationMarkdown
 } from '../engine/bot.js';
 import { renderDeckBuilder } from './renderDeck.js';
@@ -22,7 +23,8 @@ import { renderSimulator } from './renderSim.js';
 
 const DEFAULT_PRESET_BY_HERO = {
   espadachin: 'esp_hoja',
-  tejedora: 'tej_arquitecta'
+  tejedora: 'tej_arquitecta',
+  rastreanombres: 'ras_vinculo'
 };
 
 const app = {
@@ -38,9 +40,11 @@ const app = {
   toastTimer: null,
   sim: {
     enemyId: 'jefe',
-    runs: 1000,
+    runs: 50,
     veil: true,
     fogata: false,
+    searchBot: true,
+    running: false,
     lastReport: null,
     lastMarkdown: '',
     inspectTitle: '',
@@ -90,6 +94,30 @@ function startNewCombat() {
     recordLog: true
   });
   app.showLogModal = false;
+  render();
+}
+
+async function runSimulation(decks) {
+  if (app.sim.running) return;
+  app.sim.running = true;
+  const { fogata } = app.sim;
+  try {
+    const report = await runMonteCarloAsync(
+      {
+        enemyId: app.sim.enemyId,
+        decks,
+        runsPerDeck: app.sim.runs,
+        veilEnabled: app.sim.veil,
+        botMode: app.sim.searchBot ? 'busqueda' : 'clasico'
+      },
+      (progress) => showToast(`Simulando… ${Math.round(progress * 100)}%`)
+    );
+    app.sim.lastReport = report;
+    app.sim.lastMarkdown = formatSimulationMarkdown(report, fogata);
+    showToast('Simulación terminada');
+  } finally {
+    app.sim.running = false;
+  }
   render();
 }
 
@@ -252,6 +280,12 @@ document.addEventListener('click', (ev) => {
       }
       break;
     }
+    case 'resolve-recover': {
+      if (app.combat && resolveRecover(app.combat, Number(target.dataset.uid))) {
+        render();
+      }
+      break;
+    }
     case 'resolve-replace': {
       if (app.combat && resolveReplace(app.combat, Number(target.dataset.uid))) {
         render();
@@ -291,21 +325,13 @@ document.addEventListener('click', (ev) => {
       break;
     }
     case 'sim-run-all': {
-      const ids = [...FINAL_PRESETS_BY_HERO.espadachin, ...FINAL_PRESETS_BY_HERO.tejedora];
+      const ids = Object.values(FINAL_PRESETS_BY_HERO).flat();
       const decks = ids.map((id) => ({
         heroId: PRESETS[id].hero,
         name: PRESETS[id].name,
         cardIds: expandDeckMap(PRESETS[id].cards, app.sim.fogata)
       }));
-      const report = runMonteCarlo({
-        enemyId: app.sim.enemyId,
-        decks,
-        runsPerDeck: app.sim.runs,
-        veilEnabled: app.sim.veil
-      });
-      app.sim.lastReport = report;
-      app.sim.lastMarkdown = formatSimulationMarkdown(report, app.sim.fogata);
-      render();
+      runSimulation(decks);
       break;
     }
     case 'sim-run-hero': {
@@ -316,34 +342,19 @@ document.addEventListener('click', (ev) => {
         name: PRESETS[id].name,
         cardIds: expandDeckMap(PRESETS[id].cards, app.sim.fogata)
       }));
-      const report = runMonteCarlo({
-        enemyId: app.sim.enemyId,
-        decks,
-        runsPerDeck: app.sim.runs,
-        veilEnabled: app.sim.veil
-      });
-      app.sim.lastReport = report;
-      app.sim.lastMarkdown = formatSimulationMarkdown(report, app.sim.fogata);
-      render();
+      runSimulation(decks);
       break;
     }
     case 'sim-run-current': {
       const cardIds = expandDeckMap(app.deckMap, app.sim.fogata);
-      const report = runMonteCarlo({
-        enemyId: app.sim.enemyId,
-        decks: [{ heroId: app.heroId, name: `Mazo Actual (${cardIds.length})`, cardIds }],
-        runsPerDeck: app.sim.runs,
-        veilEnabled: app.sim.veil
-      });
-      app.sim.lastReport = report;
-      app.sim.lastMarkdown = formatSimulationMarkdown(report, app.sim.fogata);
-      render();
+      runSimulation([{ heroId: app.heroId, name: `Mazo Actual (${cardIds.length})`, cardIds }]);
       break;
     }
     case 'sim-inspect': {
       const pid = target.dataset.preset;
       const p = PRESETS[pid];
-      const st = runSingleBotGame({
+      const st = runBotGame({
+        botMode: app.sim.searchBot ? 'busqueda' : 'clasico',
         heroId: p.hero,
         enemyId: app.sim.enemyId,
         deckCardIds: expandDeckMap(p.cards, app.sim.fogata),
@@ -376,6 +387,8 @@ document.addEventListener('change', (ev) => {
     app.sim.veil = ev.target.checked;
   } else if (action === 'sim-toggle-fogata') {
     app.sim.fogata = ev.target.checked;
+  } else if (action === 'sim-toggle-search') {
+    app.sim.searchBot = ev.target.checked;
   }
 });
 

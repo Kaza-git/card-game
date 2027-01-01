@@ -1,4 +1,5 @@
 import { ENEMIES, ENEMY_ORDER } from '../data/enemies.js';
+import { HEROES } from '../data/heroes.js';
 import { PRESETS, FINAL_PRESETS_BY_HERO } from '../data/presets.js';
 
 export function renderSimulator(app) {
@@ -71,11 +72,11 @@ export function renderSimulator(app) {
       </div>`;
   }
 
-  const allFinalIds = [...FINAL_PRESETS_BY_HERO.espadachin, ...FINAL_PRESETS_BY_HERO.tejedora];
+  const allFinalIds = Object.values(FINAL_PRESETS_BY_HERO).flat();
   const inspectorOptions = allFinalIds
     .map(
       (id) =>
-        `<button class="chip-btn" data-action="sim-inspect" data-preset="${id}">🔍 ${PRESETS[id].name.split(' ')[0]} (${PRESETS[id].hero === 'tejedora' ? '🪡' : '🪶'})</button>`
+        `<button class="chip-btn" data-action="sim-inspect" data-preset="${id}">🔍 ${PRESETS[id].name.split(' ')[0]} (${HEROES[PRESETS[id].hero].icon})</button>`
     )
     .join('');
 
@@ -92,7 +93,7 @@ export function renderSimulator(app) {
 
   return `
     <div class="panel">
-      <div class="section-eyebrow">SIMULADOR MONTE CARLO v2.6</div>
+      <div class="section-eyebrow">SIMULADOR MONTE CARLO v2.7</div>
       <p class="muted">Insignias preequipadas · Olvido (−4) · Reloj de Estación · Vigilia de umbral compartido · Dones al Sellar.</p>
       <div class="enemy-pick-list">${enemyCards}</div>
 
@@ -108,15 +109,20 @@ export function renderSimulator(app) {
         </label>
         <label class="toggle-row">
           <input type="checkbox" data-action="sim-toggle-fogata" ${app.sim.fogata ? 'checked' : ''} />
-          <span>🔥 Mejora Fogata (Afilar+ / Viruta+ / Decreto+ / Espejo+ / Cascada+)</span>
+          <span>🔥 Mejora Fogata (mejora 1 carta clave por mazo)</span>
+        </label>
+        <label class="toggle-row">
+          <input type="checkbox" data-action="sim-toggle-search" ${app.sim.searchBot ? 'checked' : ''} />
+          <span>🧠 Bot buscador (más lento; el mismo para los 3 héroes). Sin él, el Rastreanombres lo usa igualmente.</span>
         </label>
       </div>
 
       <div class="sim-btn-stack">
-        <button class="btn-primary full-width" data-action="sim-run-all">▶ Simular TODOS (6 Mazos Finales)</button>
+        <button class="btn-primary full-width" data-action="sim-run-all">▶ Simular TODOS (9 Mazos Finales)</button>
         <div class="sim-btn-pair">
           <button class="btn-secondary" data-action="sim-run-hero" data-hero="espadachin">🪶 3 Tallanombres</button>
           <button class="btn-secondary" data-action="sim-run-hero" data-hero="tejedora">🪡 3 Tejedora</button>
+          <button class="btn-secondary" data-action="sim-run-hero" data-hero="rastreanombres">🦉 3 Rastrean.</button>
         </div>
         <button class="btn-secondary full-width" data-action="sim-run-current">▶ Simular Mazo del Constructor</button>
       </div>

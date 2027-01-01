@@ -446,6 +446,7 @@ html, body {
   padding: 7px;
 }
 .perm-chip.pact { border-color: rgba(183, 148, 246, 0.45); }
+.perm-chip.familiar { border-color: rgba(120, 200, 150, 0.55); }
 .perm-name { font-size: 0.76rem; font-weight: 700; }
 .perm-short { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
 .mini-act {
@@ -490,6 +491,7 @@ html, body {
 }
 .hand-card.type-equipo { border-color: rgba(240, 194, 89, 0.45); }
 .hand-card.type-pacto { border-color: rgba(183, 148, 246, 0.5); }
+.hand-card.type-familiar { border-color: rgba(120, 200, 150, 0.6); }
 .hand-card.unplayable { opacity: 0.65; border-style: dashed; }
 
 .hc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 4px; }
@@ -595,7 +597,7 @@ html, body {
 }
 .toggles-col { margin: 6px 0 12px; }
 .sim-btn-stack { display: flex; flex-direction: column; gap: 8px; }
-.sim-btn-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.sim-btn-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
 
 .inspector-bar {
   margin-top: 12px;
@@ -696,3 +698,10 @@ html, body {
 .toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 .empty-note { color: var(--muted); font-size: 0.8rem; text-align: center; padding: 12px; }
+
+/* Cabecera en móvil: título arriba y las tres pestañas a lo ancho */
+@media (max-width: 480px) {
+  .app-header { flex-wrap: wrap; }
+  .app-tabs { width: 100%; }
+  .app-tabs .tab-btn { flex: 1 1 0; padding: 6px 4px; }
+}

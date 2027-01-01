@@ -10,7 +10,9 @@ import {
   canActivateInsignia,
   canPlayCard,
   canOfferCard,
-  canActivateEquipment
+  canActivateEquipment,
+  getOwnExhaustedCount,
+  getRecoverableCards
 } from '../engine/combat.js';
 
 export function renderCombatHud(app) {
@@ -30,7 +32,7 @@ export function renderCombatHud(app) {
         : '✓ Cáliz'
       : insReady
       ? st.insignia.activateLabel
-      : '✓ Buril';
+      : `✓ ${st.insignia.name.split(' ')[0]}`;
 
   const insigniaBtn = `
     <button class="hud-act-btn insignia ${insReady ? 'ready pulse' : 'used'}"
@@ -58,6 +60,8 @@ export function renderCombatHud(app) {
     st.nextAttackBonus > 0 ? `<span class="buff-pill">+${st.nextAttackBonus} Próx. Trazo</span>` : '',
     st.firstAttackBonus > 0 ? `<span class="buff-pill">+${st.firstAttackBonus} 1.er Trazo/T</span>` : '',
     st.doubleNextAttack ? '<span class="buff-pill gold-pill">x2 Próx. Trazo</span>' : '',
+    st.familiar ? `<span class="buff-pill">🐾 ${CARDS[st.familiar.id].name}</span>` : '',
+    st.heroId === 'rastreanombres' ? `<span class="buff-pill">🔥 Agotadas ${getOwnExhaustedCount(st)}</span>` : '',
     intent.seasonClockBonus > 0 ? `<span class="buff-pill clock-pill">⏱️ Reloj +${intent.seasonClockBonus}</span>` : '',
     vig.totalCount > 0
       ? `<span class="buff-pill ${vig.readyCount === vig.totalCount ? 'vig-ready' : vig.readyCount > 0 ? 'gold-pill' : 'vig-short'}">🌙 Vigilia ${Math.min(st.essence, vig.maxThreshold)}/${vig.maxThreshold}✨ (${vig.readyCount}/${vig.totalCount})</span>`
@@ -203,6 +207,14 @@ export function renderCombatBody(app) {
     })
     .join('');
 
+  const familiarHtml = st.familiar
+    ? `
+        <div class="perm-chip familiar">
+          <div class="perm-name">🐾 ${CARDS[st.familiar.id].name}</div>
+          <div class="perm-short">${CARDS[st.familiar.id].short}</div>
+        </div>`
+    : '';
+
   const handHtml = st.hand
     .map((inst) => {
       const def = CARDS[inst.id];
@@ -221,7 +233,7 @@ export function renderCombatBody(app) {
         } else if (def.vigilia) {
           valueTag = `${preview.damage} Vol · Vig(${def.vigilia.cost}): +${def.vigilia.calma}🛡`;
         } else {
-          valueTag = `${preview.damage} Vol${preview.perforar ? ' · Cala' : ''}${def.drawOnPlay ? ' · Roba 1' : ''}`;
+          valueTag = `${preview.damage} Vol${def.etherea ? ' Et.' : ''}${preview.perforar ? ' · Cala' : ''}${def.drawOnPlay ? ' · Roba 1' : ''}`;
         }
       } else if (def.calmaPerOffer) {
         valueTag = `+${st.offersThisTurn * def.calmaPerOffer} Calma (${st.offersThisTurn} ofr)`;
@@ -281,10 +293,10 @@ export function renderCombatBody(app) {
     </div>
 
     ${
-      equipHtml || pactsHtml
+      equipHtml || pactsHtml || familiarHtml
         ? `<div class="panel table-panel">
-            <div class="section-eyebrow">MESA (${st.equipment.length}/2 Equipo · ${st.pacts.length}/2 Pactos)</div>
-            <div class="table-grid">${equipHtml}${pactsHtml}</div>
+            <div class="section-eyebrow">MESA (${st.equipment.length}/2 Equipo · ${st.pacts.length}/2 Pactos${st.heroId === 'rastreanombres' ? ` · ${st.familiar ? 1 : 0}/1 Familiar` : ''})</div>
+            <div class="table-grid">${familiarHtml}${equipHtml}${pactsHtml}</div>
           </div>`
         : ''
     }
@@ -375,7 +387,9 @@ export function renderModal(app) {
   if (!st || !st.pending) return '';
 
   if (st.pending.type === 'discard') {
-    const title = st.pending.exhaustDespiste
+    const title = st.pending.exhaustAny
+      ? 'Elige 1 carta de tu mano para Agotarla (sin Ofrenda)'
+      : st.pending.exhaustDespiste
       ? `Elige ${st.pending.count} carta para descartar (Despiste se Agota)`
       : `Elige ${st.pending.count} carta para descartar (sin Ofrenda)`;
     const items = st.hand
@@ -411,6 +425,25 @@ export function renderModal(app) {
       <div class="modal-backdrop">
         <div class="modal-card">
           <h3>Calar: redirige ${st.pending.amount} de Voluntad sobrante</h3>
+          <div class="modal-choices">${items}</div>
+        </div>
+      </div>`;
+  }
+
+  if (st.pending.type === 'recover') {
+    const items = getRecoverableCards(st)
+      .map(
+        (c) => `
+        <button class="modal-choice" data-action="resolve-recover" data-uid="${c.uid}">
+          <strong>${CARDS[c.id].name}</strong>
+          <span>${CARDS[c.id].short}</span>
+        </button>`
+      )
+      .join('');
+    return `
+      <div class="modal-backdrop">
+        <div class="modal-card">
+          <h3>Elige un Permanente Agotado para recuperarlo</h3>
           <div class="modal-choices">${items}</div>
         </div>
       </div>`;

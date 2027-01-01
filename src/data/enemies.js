@@ -1,5 +1,5 @@
 /**
- * Catálogo de Enemigos v2.6 — El Bosque de los Umbrales
+ * Catálogo de Enemigos v2.7 — El Bosque de los Umbrales
  * - El Señor de la Estación: 92 Voluntad (16/18/18/18/22) + Reloj de Estación (+2/ciclo de 3 turnos)
  * - Don de II. Cenit y III. Astas: +2 Voluntad a tu 1.er trazo de cada turno (resto del combate)
  * - Escudo de Glamour reactivo: sílaba abierta con más Voluntad acumulada (desempata mayor max)
@@ -206,7 +206,7 @@ export const ENEMIES = {
         max: 22,
         lockedUntil: 3,
         effectId: 'solsticio_rupture',
-        desc: 'Desgarro del Trono: devuelve Equipos/Pactos (Insignia inmune) + 6 daño.',
+        desc: 'Desgarro del Trono: devuelve Equipos/Pactos/Familiar (Insignia inmune) + 6 daño.',
         donId: 'don_draw_1',
         donDesc: 'Don: robas 1 carta (si no es la última).'
       }
