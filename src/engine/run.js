@@ -4,8 +4,11 @@
  */
 import { CARDS, getHeroCardIds } from '../data/cards.js';
 import { PRESETS, FOGATA_UPGRADE_PRIORITY, expandDeckMap } from '../data/presets.js';
-import { OWN_SYLLABLES, canCarve, carveCard, ensureCard, getNameReward, recruitCardId } from '../data/names.js';
+import { OWN_SYLLABLES, SIGNED_PACTS, canCarve, carveCard, cleanName, ensureCard, getNameReward, recruitCardId } from '../data/names.js';
 import { createCombatState, MAX_COMPOSTURA } from './combat.js';
+import { HEROES } from '../data/heroes.js';
+import { ENEMIES } from '../data/enemies.js';
+import { VERSION } from '../version.js';
 import { shuffle } from './utils.js';
 
 /**
@@ -31,8 +34,47 @@ const STARTER = { espadachin: 'esp_starter', tejedora: 'tej_starter', rastreanom
 // El Zorro de Zarza solo se consigue reclutándolo
 const NOT_A_REWARD = new Set(['zorro_zarza']);
 
+// ---------- Registro ----------
+
+const cardName = (id) => CARDS[id].name;
+const note = (run, line) => run.journal.push(line);
+
+function deckLine(run) {
+  const counts = new Map();
+  for (const id of run.deck) counts.set(id, (counts.get(id) || 0) + 1);
+  return `Mazo (${run.deck.length}): ${[...counts].map(([id, n]) => `${n}x ${cardName(id)}`).join(', ')}`;
+}
+
+function noteNode(run) {
+  const node = getNode(run);
+  note(run, `\n##### NODO ${run.node + 1}/${RUN_NODES.length}: ${node.label}${node.enemyId ? ` · ${ENEMIES[node.enemyId].name}` : ''} · Compostura ${run.hp}/${run.maxHp}`);
+}
+
+function sylName(enemyId, sylKey) {
+  return cleanName(ENEMIES[enemyId].syllables.find((s) => s.key === sylKey).name);
+}
+
+/** Registro completo de la expedición, para copiarlo y compartirlo. */
+export function getRunLog(run) {
+  const result = { won: 'VICTORIA', lost: 'DERROTA' }[run.phase] || 'EN CURSO';
+  const lost = run.lostSyllables.map((k) => OWN_SYLLABLES[k].name).join(', ') || 'ninguna';
+  const summary = run.history.map(
+    (h) => `- ${ENEMIES[h.enemyId].name}: ${h.won ? 'ganado' : 'perdido'} en ${h.turns} turnos, Compostura final ${h.hp}`
+  );
+  return [
+    `===== EXPEDICIÓN ${VERSION}: ${HEROES[run.heroId].name} · ${result} =====`,
+    `Nodo ${run.node + 1}/${RUN_NODES.length} · Compostura ${run.hp}/${run.maxHp} · Voluntad del jefe al ${Math.round(RUN_BOSS_SCALE[run.heroId] * 100)} %`,
+    ...summary,
+    `Últimas sílabas: ${run.names.map((n) => sylName(n.enemyId, n.sylKey)).join(', ') || 'ninguna'}`,
+    `Sílabas entregadas: ${lost}`,
+    ...(run.signedPacts.length ? [`Pactos firmados: ${run.signedPacts.map((k) => SIGNED_PACTS[k].name).join(', ')}`] : []),
+    deckLine(run),
+    ...run.journal
+  ].join('\n');
+}
+
 export function createRun(heroId) {
-  return {
+  const run = {
     version: 1,
     heroId,
     node: 0,
@@ -44,8 +86,11 @@ export function createRun(heroId) {
     lostSyllables: [],
     names: [], // { enemyId, sylKey }
     reward: null,
-    history: []
+    history: [],
+    journal: []
   };
+  noteNode(run);
+  return run;
 }
 
 /** Reconstruye las cartas talladas de una expedición guardada. */
@@ -53,8 +98,12 @@ export function restoreRun(saved) {
   if (!saved || saved.version !== 1 || !STARTER[saved.heroId] || !RUN_NODES[saved.node]) return null;
   saved.deck.forEach(ensureCard);
   if (!saved.deck.every((id) => CARDS[id])) return null;
+  saved.journal ??= ['(Expedición empezada antes de la v2.8.2: falta el registro de lo anterior)'];
   // Un combate a medias se vuelve a empezar
-  if (saved.phase === 'combat') saved.phase = 'node';
+  if (saved.phase === 'combat') {
+    saved.phase = 'node';
+    note(saved, '[!] Página recargada en mitad del combate: se empieza de nuevo.');
+  }
   return saved;
 }
 
@@ -87,6 +136,7 @@ export function finishRunCombat(run, combat) {
   const node = getNode(run);
   run.hp = Math.max(0, combat.hp);
   run.history.push({ enemyId: node.enemyId, turns: combat.turn, hp: run.hp, won: combat.status === 'victory' });
+  run.journal.push(...combat.logs);
   if (combat.status !== 'victory') {
     run.phase = 'lost';
     return;
@@ -106,6 +156,8 @@ export function finishRunCombat(run, combat) {
     cardDone: false,
     nameDone: false
   };
+  const name = getNameReward(run.heroId, node.enemyId, sylKey);
+  note(run, `[Recompensa] Última sílaba: ${sylName(node.enemyId, sylKey)} -> ${name.title}. Cartas ofrecidas: ${run.reward.cards.map(cardName).join(', ')}`);
 }
 
 // ---------- Recompensas ----------
@@ -151,6 +203,7 @@ export function takeCard(run, cardId) {
   const { reward } = run;
   if (!reward || reward.cardDone || !reward.cards.includes(cardId)) return false;
   run.deck.push(cardId);
+  note(run, `[Elige] Carta: ${cardName(cardId)}`);
   reward.cardDone = true;
   closeRewardIfDone(run);
   return true;
@@ -171,12 +224,17 @@ function learnName(run, enemyId, sylKey, targetIndex) {
   if (!option) return false;
   if (option.type === 'carve') {
     if (targetIndex === null || !run.deck[targetIndex] || !canCarve(run.deck[targetIndex])) return false;
+    const before = cardName(run.deck[targetIndex]);
     run.deck[targetIndex] = carveCard(run.deck[targetIndex], enemyId, sylKey);
+    note(run, `[Elige] Nombre: talla ${sylName(enemyId, sylKey)} en ${before}`);
   } else if (option.type === 'pact') {
     if (run.signedPacts.includes(sylKey)) return false;
     run.signedPacts.push(sylKey);
+    note(run, `[Elige] Nombre: firma ${SIGNED_PACTS[sylKey].name}`);
   } else {
-    run.deck.push(recruitCardId(enemyId, sylKey));
+    const recruit = recruitCardId(enemyId, sylKey);
+    run.deck.push(recruit);
+    note(run, `[Elige] Nombre: recluta ${cardName(recruit)}`);
   }
   return true;
 }
@@ -188,6 +246,7 @@ function closeRewardIfDone(run) {
 
 export function skipReward(run) {
   if (!run.reward) return false;
+  note(run, `[Elige] No se lleva ${run.reward.cardDone || run.reward.nameDone ? 'nada más' : 'nada'}`);
   advance(run);
   return true;
 }
@@ -196,6 +255,7 @@ function advance(run) {
   run.reward = null;
   run.node += 1;
   run.phase = 'node';
+  noteNode(run);
 }
 
 // ---------- Tu propio Nombre ----------
@@ -231,10 +291,12 @@ export function tradeOwnSyllable(run, giftId, lostKey, detail = null) {
   if (giftId === 'olvidar') {
     const out = new Set(detail);
     if (out.size !== 2 || [...out].some((i) => !run.deck[i])) return false;
+    note(run, `[Trato] Olvida: ${[...out].map((i) => cardName(run.deck[i])).join(', ')}`);
     run.deck = run.deck.filter((_, i) => !out.has(i));
   } else if (giftId === 'eco_raro') {
     if (!getRareCards(run).includes(detail)) return false;
     run.deck.push(detail);
+    note(run, `[Trato] Carta rara: ${cardName(detail)}`);
   } else if (giftId === 'otra_voz') {
     if (!detail || !getOtherVoices(run).some((v) => v.enemyId === detail.enemyId && v.sylKey === detail.sylKey)) return false;
     if (!learnName(run, detail.enemyId, detail.sylKey, detail.targetIndex ?? null)) return false;
@@ -245,6 +307,7 @@ export function tradeOwnSyllable(run, giftId, lostKey, detail = null) {
   run.lostSyllables.push(lostKey);
   if (lostKey === 'sombra') run.maxHp -= SOMBRA_LOSS;
   run.hp = giftId === 'aliento' ? run.maxHp : Math.min(run.hp, run.maxHp);
+  note(run, `[Trato] ${OWN_NAME_GIFTS[giftId].title}, a cambio de su ${OWN_SYLLABLES[lostKey].name}`);
   advance(run);
   return true;
 }
@@ -252,6 +315,7 @@ export function tradeOwnSyllable(run, giftId, lostKey, detail = null) {
 export function keepOwnName(run) {
   if (getNode(run)?.type !== 'own-name') return false;
   run.hp = Math.min(run.maxHp, run.hp + KEEP_NAME_HEAL);
+  note(run, `[Trato] Guarda su Nombre (+${KEEP_NAME_HEAL} de Compostura)`);
   advance(run);
   return true;
 }
@@ -273,6 +337,7 @@ export function getUpgradeOptions(run) {
 export function restAtFogata(run) {
   if (getNode(run)?.type !== 'fogata') return false;
   run.hp = Math.min(run.maxHp, run.hp + FOGATA_HEAL);
+  note(run, `[Fogata] Descansa (+${FOGATA_HEAL} de Compostura)`);
   advance(run);
   return true;
 }
@@ -280,6 +345,7 @@ export function restAtFogata(run) {
 export function upgradeAtFogata(run, index) {
   const option = getUpgradeOptions(run).find((o) => o.index === index);
   if (getNode(run)?.type !== 'fogata' || !option) return false;
+  note(run, `[Fogata] Mejora ${cardName(run.deck[index])} -> ${cardName(option.upgradeId)}`);
   run.deck[index] = option.upgradeId;
   advance(run);
   return true;

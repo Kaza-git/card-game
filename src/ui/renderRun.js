@@ -244,7 +244,8 @@ function renderEnd(run, title) {
       <h2>${title}</h2>
       <ul class="run-list">${rows}</ul>
       <p class="muted">Últimas sílabas: ${names || 'ninguna'}</p>
-      <button class="btn-primary full-width" data-action="run-new" data-hero="${run.heroId}">↻ Otra expedición con ${HEROES[run.heroId].shortName}</button>
+      <button class="btn-primary full-width" data-action="run-copy-log">📋 Copiar registro de la expedición</button>
+      <button class="btn-secondary full-width" data-action="run-new" data-hero="${run.heroId}">↻ Otra expedición con ${HEROES[run.heroId].shortName}</button>
     </div>`;
 }
 
@@ -260,5 +261,6 @@ function renderDeck(run) {
 function renderAbandon(app) {
   const done = app.run.phase === 'won' || app.run.phase === 'lost';
   const label = done ? 'Elegir otro héroe' : app.runUi.confirmAbandon ? '¿Seguro? Pulsa otra vez para abandonar' : 'Abandonar expedición';
-  return `<button class="btn-secondary full-width" data-action="run-abandon">${label}</button>`;
+  const copy = done ? '' : '<button class="btn-secondary full-width" data-action="run-copy-log">📋 Copiar registro hasta aquí</button>';
+  return `${copy}<button class="btn-secondary full-width" data-action="run-abandon">${label}</button>`;
 }

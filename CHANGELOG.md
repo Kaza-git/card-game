@@ -1,5 +1,10 @@
 # Cambios
 
+## v2.8.2
+
+- **Registro de la expedición:** al ganar o morir puedes copiar la run entera: resumen, todos los combates turno a turno, las cartas ofrecidas y lo que elegiste en cada nodo. También se puede copiar a mitad, antes de abandonar.
+- Decidido: la insignia sigue siendo manual, porque a veces interesa no usarla en el primer trazo.
+
 ## v2.8.1
 
 - **Arreglado:** los trazos tallados no sumaban su +3 (el Don tallado sí funcionaba). `node scripts/test-tallas.mjs` lo comprueba en todas las combinaciones.

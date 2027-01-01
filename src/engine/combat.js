@@ -9,6 +9,7 @@
  * 100% desacoplado del DOM: funciona igual en navegador y Node.js.
  */
 
+import { VERSION } from '../version.js';
 import { HEROES } from '../data/heroes.js';
 import { CARDS } from '../data/cards.js';
 import { ENEMIES } from '../data/enemies.js';
@@ -158,7 +159,7 @@ export function createCombatState({
 
   log(
     state,
-    `=== PLAYTEST v2.8.1: ${heroDef.name} (${heroDef.insignia.name}) vs ${enemyDef.name}${state.veilEnabled ? ' [Bajo el Velo]' : ''} ===`
+    `=== PLAYTEST ${VERSION}: ${heroDef.name} (${heroDef.insignia.name}) vs ${enemyDef.name}${state.veilEnabled ? ' [Bajo el Velo]' : ''} ===`
   );
   log(state, `Mazo (${deckCardIds.length} cartas): ${formatDeckSummary(deckCardIds, CARDS)}`);
 

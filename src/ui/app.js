@@ -102,6 +102,8 @@ function handleRunAction(action, data) {
       app.run = Run.createRun(data.hero);
       app.runCombat = null;
       return stepRun(true);
+    case 'run-copy-log':
+      return copyText(Run.getRunLog(run), 'Registro de la expedición copiado');
     case 'run-abandon':
       if (!ui.confirmAbandon) {
         ui.confirmAbandon = true;
