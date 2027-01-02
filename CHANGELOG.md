@@ -1,5 +1,13 @@
 # Cambios
 
+## v2.12
+
+- **Eliges la última sílaba** cuando la jugada final sella varias a la vez (Edicto, Calar, Liebre, una misma Vigilia…). Sale en la pantalla de recompensa, para los tres héroes. Las cartas ofrecidas no cambian.
+- **Viruta de Plata:** al jugarla, primero quita todo el Escudo de la sílaba y luego graba 3. Al ofrendarla sigue robando 1 carta.
+- **Registro:** la Fogata escribe la Compostura que recuperas de verdad, no siempre +12. La recompensa indica qué sílabas se sellaron a la vez.
+- `node scripts/test-cierres.mjs` comprueba los tres cambios.
+- Simulación (bot buscador, 1500 expediciones con Viruta, ±2,5 puntos), v2.11 → v2.12: 52 % → 54 %.
+
 ## v2.11
 
 - **La Tejedora y el Rastreanombres también se llevan carta y Nombre en los combates normales.** El Nombre es menor, como ya pasaba con el Tallanombres.

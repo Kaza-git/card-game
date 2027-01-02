@@ -141,6 +141,7 @@ export function createCombatState({
     signedPacts,
     lostSyllables,
     lastSealedKey: null,
+    sealGroup: [], // sílabas selladas por la misma acción (para elegir cuál fue la última)
     cardsPlayedLastTurn: 0,
     saviaUsedThisTurn: false,
     astasUsedThisTurn: false,
@@ -558,6 +559,7 @@ export function canActivateInsignia(state) {
 
 export function activateInsignia(state) {
   if (!canActivateInsignia(state)) return false;
+  state.sealGroup = [];
   state.insignia.usedThisTurn = true;
 
   if (state.insignia.id === 'espada_hierro_frio') {
@@ -619,6 +621,7 @@ export function canActivateEquipment(state, uid) {
 
 export function activateEquipment(state, uid) {
   if (!canActivateEquipment(state, uid)) return false;
+  state.sealGroup = [];
   const eq = state.equipment.find((e) => e.uid === uid);
   eq.usedThisTurn = true;
   const eqDef = CARDS[eq.id];
@@ -642,6 +645,7 @@ export function activateEquipment(state, uid) {
 export function offerCard(state, uid) {
   const check = canOfferCard(state, uid);
   if (!check.ok) return false;
+  state.sealGroup = [];
 
   const idx = state.hand.findIndex((c) => c.uid === uid);
   if (idx === -1) return false;
@@ -698,6 +702,7 @@ export function offerCard(state, uid) {
 export function playCard(state, uid, { targetIndex = null, replaceSlotUid = null } = {}) {
   const check = canPlayCard(state, uid);
   if (!check.ok) return false;
+  state.sealGroup = [];
 
   const idx = state.hand.findIndex((c) => c.uid === uid);
   if (idx === -1) return false;
@@ -937,6 +942,10 @@ export function playCard(state, uid, { targetIndex = null, replaceSlotUid = null
     `[Jugar] ${def.name} (Coste ${def.cost}) -> ${damage} Voluntad${perforar ? ' (Calar)' : ''}${def.cannotSeal ? ' (no sella)' : ''} a ${targetSyl.name}${def.calma ? ` (+${def.calma} Calma)` : ''}${def.vigilia ? ` · Vig(${def.vigilia.cost})` : ''}.`
   );
 
+  if (def.stripsShield && targetSyl.shield > 0) {
+    log(state, `  ↳ [${def.name}] Quita ${targetSyl.shield} de Escudo a ${targetSyl.name}.`);
+    targetSyl.shield = 0;
+  }
   if (def.drawOnPlay) {
     drawCards(state, def.drawOnPlay, true);
   }
@@ -1196,6 +1205,7 @@ export function applyDamageToSyllable(
   const overflow = rem - needed;
   state.sealedOrder.push(syl.name);
   state.lastSealedKey = syl.key;
+  state.sealGroup = [...state.sealGroup, syl.key];
   state.sealedThisTurn += 1;
 
   const sealedCount = getSealedCount(state);
@@ -1436,6 +1446,7 @@ function getValidCounterTarget(state, preferredIdx = null) {
 
 export function endTurn(state) {
   if (state.status !== 'active' || state.pending) return false;
+  state.sealGroup = [];
 
   // 1) Agotar Cláusula de Silencio si se disparó este turno
   if (state.clausulaTriggeredThisTurn) {

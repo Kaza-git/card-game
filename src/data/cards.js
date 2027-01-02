@@ -161,8 +161,9 @@ export const CARDS = {
     offer: 1,
     offerEffect: 'draw_1',
     damage: 3,
-    desc: 'Graba 3 de Voluntad. Al ofrendarla: robas 1 carta.',
-    short: '3 Vol · Ofr: Roba 1'
+    stripsShield: true,
+    desc: 'Quita todo el Escudo de la sílaba y graba 3 de Voluntad. Al ofrendarla: robas 1 carta.',
+    short: 'Quita Escudo y 3 Vol · Ofr: Roba 1'
   },
   danza_cuchillas: {
     id: 'danza_cuchillas',

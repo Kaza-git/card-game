@@ -144,12 +144,20 @@ function renderReward(app) {
   const cardsHtml = reward.cardDone
     ? '<p class="muted">✓ Carta elegida.</p>'
     : reward.cards.map((id) => cardChoice('run-take-card', { card: id }, id)).join('');
+  const lastHtml = reward.sylOptions?.length && !reward.nameDone
+    ? `<div class="group-title">Sellaste varias a la vez: ¿cuál fue la última?</div>${reward.sylOptions
+        .map((key) => {
+          const option = getNameReward(run.heroId, reward.enemyId, key);
+          return choice('run-last-syl', { syl: key }, cleanName(ENEMIES[reward.enemyId].syllables.find((s) => s.key === key).name), option.desc, key === reward.sylKey ? 'selected' : '');
+        })
+        .join('')}<div class="group-title">Su Nombre</div>`
+    : '';
   return `
     <div class="panel">
       <div class="section-eyebrow">ÚLTIMA SÍLABA: ${cleanName(syl.name).toUpperCase()}</div>
       <h2>${both ? 'Llévate su Nombre y una carta' : 'Elige: su Nombre o una carta'}</h2>
       <div class="modal-choices">
-        ${nameHtml}
+        ${lastHtml}${nameHtml}
         <div class="group-title">${both ? 'Y una carta' : 'O una carta'}</div>
         ${cardsHtml}
       </div>

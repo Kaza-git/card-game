@@ -123,6 +123,8 @@ function handleRunAction(action, data) {
       return stepRun(Run.takeCard(run, data.card));
     case 'run-take-name':
       return stepRun(Run.takeName(run));
+    case 'run-last-syl':
+      return stepRun(Run.chooseLastSyllable(run, data.syl));
     case 'run-open-carve':
       ui.carving = true;
       return render();

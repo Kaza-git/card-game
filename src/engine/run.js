@@ -156,13 +156,14 @@ export function finishRunCombat(run, combat) {
   run.reward = {
     enemyId: node.enemyId,
     sylKey,
+    sylOptions: combat.sealGroup?.length > 1 ? [...combat.sealGroup] : [], // selladas a la vez: se elige cuál fue la última
     mode: getRewardMode(run, node), // 'either' | 'both'
     cards: rollCards(run, node.reward === 'both'),
     cardDone: false,
     nameDone: false
   };
   const name = getNameReward(run.heroId, node.enemyId, sylKey);
-  note(run, `[Recompensa] Última sílaba: ${sylName(node.enemyId, sylKey)} -> ${name.title}. Cartas ofrecidas: ${run.reward.cards.map(cardName).join(', ')}`);
+  note(run, `[Recompensa] Última sílaba: ${sylName(node.enemyId, sylKey)} -> ${name.title}.${run.reward.sylOptions.length ? ` Selladas a la vez, a elegir: ${run.reward.sylOptions.map((k) => sylName(node.enemyId, k)).join(', ')}.` : ''} Cartas ofrecidas: ${run.reward.cards.map(cardName).join(', ')}`);
 }
 
 // ---------- Recompensas ----------
@@ -211,6 +212,15 @@ export function takeCard(run, cardId) {
   note(run, `[Elige] Carta: ${cardName(cardId)}`);
   reward.cardDone = true;
   closeRewardIfDone(run);
+  return true;
+}
+
+/** Si la última acción selló varias sílabas, eliges cuál cuenta como la última. */
+export function chooseLastSyllable(run, sylKey) {
+  const { reward } = run;
+  if (!reward || reward.nameDone || !reward.sylOptions?.includes(sylKey)) return false;
+  reward.sylKey = sylKey;
+  run.names[run.names.length - 1].sylKey = sylKey;
   return true;
 }
 
@@ -344,8 +354,9 @@ export function getUpgradeOptions(run) {
 
 export function restAtFogata(run) {
   if (getNode(run)?.type !== 'fogata') return false;
-  run.hp = Math.min(run.maxHp, run.hp + FOGATA_HEAL);
-  note(run, `[Fogata] Descansa (+${FOGATA_HEAL} de Compostura)`);
+  const healed = Math.min(FOGATA_HEAL, run.maxHp - run.hp);
+  run.hp += healed;
+  note(run, `[Fogata] Descansa (+${healed} de Compostura)`);
   advance(run);
   return true;
 }
