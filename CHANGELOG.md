@@ -1,5 +1,14 @@
 # Cambios
 
+## v2.11
+
+- **La Tejedora y el Rastreanombres también se llevan carta y Nombre en los combates normales.** El Nombre es menor, como ya pasaba con el Tallanombres.
+- **Pactos menores:** Espina graba 1. Eco pide 2 cartas o menos. Bruma roba 1 más solo los dos primeros turnos, sin Despiste. Brillo da 3 de Calma. Hurto da 1 de Esencia. Canto graba +1, sin castigo.
+- **Reclutas menores:** la mitad de efecto (mínimo 1) y Ofrenda 1 en vez de 2.
+- El Ciervo y «Otra voz» siguen dando la versión completa. Las expediciones empezadas conservan lo que ya tenían.
+- `node scripts/test-menores.mjs` comprueba los números.
+- Simulación (bot buscador, guardando el Nombre, ±3-4 puntos), siempre carta / siempre Nombre en v2.10 → v2.11: Tejedora 54 % / 64 % → 69 %; Rastreanombres 40 % / 50 % → 62 %.
+
 ## v2.10
 
 - **Viruta de Plata** ya no se Agota al ofrendarla.

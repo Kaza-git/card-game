@@ -63,7 +63,7 @@ export function renderCombatHud(app) {
     st.doubleNextAttack ? '<span class="buff-pill gold-pill">x2 Próx. Trazo</span>' : '',
     st.familiar ? `<span class="buff-pill">🐾 ${CARDS[st.familiar.id].name}</span>` : '',
     st.heroId === 'rastreanombres' ? `<span class="buff-pill">🔥 Agotadas ${getOwnExhaustedCount(st)}</span>` : '',
-    ...st.signedPacts.map((k) => `<span class="buff-pill" title="${SIGNED_PACTS[k].desc}">📜 ${SIGNED_PACTS[k].name.replace('Pacto de ', '')}</span>`),
+    ...st.signedPacts.map((k) => `<span class="buff-pill" title="${SIGNED_PACTS[k].desc}">📜 ${SIGNED_PACTS[k].name.replace(/^Pacto (menor )?de /, '')}</span>`),
     ...st.lostSyllables.map((k) => `<span class="buff-pill vig-short" title="${OWN_SYLLABLES[k].loss}">🪞 Sin ${OWN_SYLLABLES[k].name}</span>`),
     intent.seasonClockBonus > 0 ? `<span class="buff-pill clock-pill">⏱️ Reloj +${intent.seasonClockBonus}</span>` : '',
     vig.totalCount > 0

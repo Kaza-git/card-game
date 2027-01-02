@@ -121,7 +121,7 @@ export function createCombatState({
     // Buffs de turno / combate
     insigniaEspadaActive: false,
     nextAttackBonus: 0,          // Trazo Fluido (+2), Don I. Espina (+2)
-    firstAttackBonus: signedPacts.includes('canto') ? 2 : 0, // Don II. Cenit (+2), Don III. Astas (+2) al 1.er trazo/turno
+    firstAttackBonus: (signedPacts.includes('canto') ? 2 : 0) + (signedPacts.includes('canto_menor') ? 1 : 0), // Don II. Cenit (+2), Don III. Astas (+2) al 1.er trazo/turno
     doubleNextAttack: false,
     enemyDamageReductionThisTurn: 0,
 
@@ -281,17 +281,20 @@ function applySignedPactsAtTurnStart(state) {
     state.essence = 0;
     log(state, '  [Nombre perdido: Aliento] Empiezas con 0 de Esencia.');
   }
-  if (state.turn === 1 && hasSigned(state, 'hurto')) {
-    state.essence += 2;
-    log(state, `  [Pacto de Hurto] +2 Esencia (Total: ${state.essence}).`);
+  const gain = (key, amount, resource, label) => {
+    state[key] += amount;
+    log(state, `  [${label}] +${amount} ${resource} (Total: ${state[key]}).`);
+  };
+  if (state.turn === 1) {
+    if (hasSigned(state, 'hurto')) gain('essence', 2, 'Esencia', 'Pacto de Hurto');
+    if (hasSigned(state, 'hurto_menor')) gain('essence', 1, 'Esencia', 'Pacto menor de Hurto');
+  } else {
+    if (hasSigned(state, 'eco') && state.cardsPlayedLastTurn <= 3) gain('essence', 1, 'Esencia', 'Pacto de Eco');
+    if (hasSigned(state, 'eco_menor') && state.cardsPlayedLastTurn <= 2) gain('essence', 1, 'Esencia', 'Pacto menor de Eco');
   }
-  if (state.turn > 1 && hasSigned(state, 'eco') && state.cardsPlayedLastTurn <= 3) {
-    state.essence += 1;
-    log(state, `  [Pacto de Eco] +1 Esencia (Total: ${state.essence}).`);
-  }
-  if (state.turn <= 2 && hasSigned(state, 'brillo')) {
-    state.calma += 5;
-    log(state, `  [Pacto de Brillo] +5 Calma (Total: ${state.calma}).`);
+  if (state.turn <= 2) {
+    if (hasSigned(state, 'brillo')) gain('calma', 5, 'Calma', 'Pacto de Brillo');
+    if (hasSigned(state, 'brillo_menor')) gain('calma', 3, 'Calma', 'Pacto menor de Brillo');
   }
   if (hasSigned(state, 'raiz')) {
     state.calma += 2;
@@ -468,6 +471,10 @@ export function startTurn(state) {
   if (hasSigned(state, 'bruma')) {
     drawCount += 1;
     log(state, '  [Pacto de Bruma] Robas 1 carta más.');
+  }
+  if (state.turn <= 2 && hasSigned(state, 'bruma_menor')) {
+    drawCount += 1;
+    log(state, '  [Pacto menor de Bruma] Robas 1 carta más.');
   }
   if (state.turn === 1 && state.lostSyllables.includes('paso')) {
     drawCount -= 2;
@@ -1576,6 +1583,7 @@ export function endTurn(state) {
     if (state.status === 'active') {
       triggerReciprocidad('Ataque enemigo');
       if (hasSigned(state, 'espina')) etchEffect(state, 2, 'Pacto de Espina', { etherea: false });
+      if (hasSigned(state, 'espina_menor')) etchEffect(state, 1, 'Pacto menor de Espina', { etherea: false });
     }
   }
 

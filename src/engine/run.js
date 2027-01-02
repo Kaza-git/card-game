@@ -4,7 +4,7 @@
  */
 import { CARDS, getHeroCardIds } from '../data/cards.js';
 import { PRESETS, FOGATA_UPGRADE_PRIORITY, expandDeckMap } from '../data/presets.js';
-import { OWN_SYLLABLES, SIGNED_PACTS, canCarve, carveCard, cleanName, ensureCard, getNameReward, recruitCardId } from '../data/names.js';
+import { OWN_SYLLABLES, SIGNED_PACTS, canCarve, carveCard, cleanName, ensureCard, getNameReward } from '../data/names.js';
 import { createCombatState, MAX_COMPOSTURA } from './combat.js';
 import { HEROES } from '../data/heroes.js';
 import { ENEMIES } from '../data/enemies.js';
@@ -107,9 +107,9 @@ export function restoreRun(saved) {
   return saved;
 }
 
-/** El Tallanombres se lleva carta y talla también en los combates normales. */
+/** Todos los combates dan carta y Nombre; en los normales, el Nombre es menor. */
 export function getRewardMode(run, node = getNode(run)) {
-  return node.reward === 'either' && run.heroId === 'espadachin' ? 'both' : node.reward;
+  return node.reward === 'either' ? 'both' : node.reward;
 }
 
 /** Solo el jefe se recorta. */
@@ -233,13 +233,12 @@ function learnName(run, enemyId, sylKey, targetIndex, paid = false) {
     run.deck[targetIndex] = carveCard(run.deck[targetIndex], enemyId, sylKey, paid);
     note(run, `[Elige] Nombre: talla ${sylName(enemyId, sylKey)} (+${CARDS[run.deck[targetIndex]].carve.bonus}) en ${before}`);
   } else if (option.type === 'pact') {
-    if (run.signedPacts.includes(sylKey)) return false;
-    run.signedPacts.push(sylKey);
-    note(run, `[Elige] Nombre: firma ${SIGNED_PACTS[sylKey].name}`);
+    if (run.signedPacts.includes(option.pactId)) return false;
+    run.signedPacts.push(option.pactId);
+    note(run, `[Elige] Nombre: firma ${option.title}`);
   } else {
-    const recruit = recruitCardId(enemyId, sylKey);
-    run.deck.push(recruit);
-    note(run, `[Elige] Nombre: recluta ${cardName(recruit)}`);
+    run.deck.push(option.cardId);
+    note(run, `[Elige] Nombre: recluta ${cardName(option.cardId)}`);
   }
   return true;
 }
