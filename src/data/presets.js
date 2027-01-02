@@ -242,8 +242,6 @@ export function getPresetsByHero(heroId) {
 }
 
 export const FOGATA_UPGRADE_PRIORITY = [
-  ['afilar', 'afilar_plus'],
-  ['reflejo', 'reflejo_plus'],
   ['decreto_corte', 'decreto_corte_plus'],
   ['pacto_espejo', 'pacto_espejo_plus'],
   ['cierre_cascada', 'cierre_cascada_plus'],

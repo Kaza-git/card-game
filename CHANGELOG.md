@@ -1,5 +1,14 @@
 # Cambios
 
+## v2.10
+
+- **Viruta de Plata** ya no se Agota al ofrendarla.
+- **Afilar con Rocío** ya no se Agota al jugarla.
+- Desaparecen sus versiones «+»: lo que daban ahora viene de serie.
+- **Fogata del Tallanombres:** descansar, o repasar una talla menor para que grabe +3. Ya no mejora cartas.
+- La Tejedora y el Rastreanombres conservan sus mejoras de Fogata, porque sus Nombres no mejoran cartas.
+- Simulación (bot buscador, 1000 expediciones por caso, ±3 puntos), v2.9 → v2.10: con Viruta 40 % → 50 %; con Última Palabra 71 % → 74 %; guardando el Nombre 54 % → 54 %.
+
 ## v2.9
 
 - **El Tallanombres se lleva carta y talla también en los combates normales.** Con «una u otra» casi nunca se tallaba.

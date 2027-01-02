@@ -82,24 +82,8 @@ export const CARDS = {
     subtype: 'habilidad',
     cost: 1,
     offer: 1,
-    exhaustOnPlay: true,
-    upgradeTo: 'afilar_plus',
-    desc: 'Tu próximo trazo este turno graba el doble de Voluntad. Agotar.',
-    short: 'x2 Próx. Trazo · Agotar'
-  },
-  afilar_plus: {
-    id: 'afilar_plus',
-    name: 'Afilar con Rocío+',
-    hero: 'espadachin',
-    archetype: 'Trazo Único',
-    rarity: 'mejora',
-    type: 'accion',
-    subtype: 'habilidad',
-    cost: 1,
-    offer: 1,
-    exhaustOnPlay: false,
-    desc: 'Mejora Fogata. Tu próximo trazo este turno graba el doble de Voluntad. (No se Agota).',
-    short: 'x2 Próx. Trazo (Persistente)'
+    desc: 'Tu próximo trazo este turno graba el doble de Voluntad.',
+    short: 'x2 Próx. Trazo'
   },
   vaina_espino: {
     id: 'vaina_espino',
@@ -175,27 +159,9 @@ export const CARDS = {
     subtype: 'ataque',
     cost: 1,
     offer: 1,
-    offerExhausts: true,
     offerEffect: 'draw_1',
     damage: 3,
-    upgradeTo: 'reflejo_plus',
-    desc: 'Graba 3 de Voluntad. Al ofrendarla: robas 1 carta y esta carta se Agota.',
-    short: '3 Vol · Ofr: Roba 1 (Agota)'
-  },
-  reflejo_plus: {
-    id: 'reflejo_plus',
-    name: 'Viruta de Plata+',
-    hero: 'espadachin',
-    archetype: 'Ráfaga',
-    rarity: 'mejora',
-    type: 'accion',
-    subtype: 'ataque',
-    cost: 1,
-    offer: 1,
-    offerExhausts: false,
-    offerEffect: 'draw_1',
-    damage: 3,
-    desc: 'Mejora Fogata. Graba 3 de Voluntad. Al ofrendarla: robas 1 carta. (No se Agota).',
+    desc: 'Graba 3 de Voluntad. Al ofrendarla: robas 1 carta.',
     short: '3 Vol · Ofr: Roba 1'
   },
   danza_cuchillas: {

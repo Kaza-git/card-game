@@ -179,7 +179,6 @@ function offerPriority(state, inst, desiredEssence) {
   const def = CARDS[inst.id];
   if (!def.offer || def.offer <= 0) return -999;
 
-  if (inst.id === 'reflejo_plus') return 120;
   if (inst.id === 'reflejo') return 110;
 
   const hasOtherAttack = state.hand.some(
@@ -208,7 +207,7 @@ function offerPriority(state, inst, desiredEssence) {
   if (inst.id === 'hilo_voluntad') return 68;
   if (inst.id === 'paso_firme' || inst.id === 'velo_cortesia') return 64;
   if (inst.id === 'temple') return state.offersThisTurn >= 2 ? 25 : 68;
-  if (inst.id === 'afilar' || inst.id === 'afilar_plus') {
+  if (inst.id === 'afilar') {
     const hasBigHit = state.hand.some(
       (c) => c.id === 'sentencia' || c.id === 'tajo_umbral' || hasPact(state, 'pacto_filo')
     );
@@ -317,8 +316,8 @@ function playBotTurn(state) {
       continue;
     }
 
-    // 1) Viruta de Plata(+)
-    const reflejo = state.hand.find((c) => c.id === 'reflejo_plus' || c.id === 'reflejo');
+    // 1) Viruta de Plata
+    const reflejo = state.hand.find((c) => c.id === 'reflejo');
     if (reflejo && canOfferCard(state, reflejo.uid).ok) {
       offerCard(state, reflejo.uid);
       continue;
@@ -443,7 +442,7 @@ function playBotTurn(state) {
     // 8) Combo Trazo Único y ataques
     const canAttack = !(hasPact(state, 'pacto_filo') && state.attacksPlayedThisTurn >= 1);
     if (canAttack) {
-      const afilar = state.hand.find((c) => c.id === 'afilar_plus' || c.id === 'afilar');
+      const afilar = state.hand.find((c) => c.id === 'afilar');
       const bigAttack =
         state.hand.find((c) => c.id === 'sentencia') ||
         state.hand.find((c) => c.id === 'tajo_umbral') ||

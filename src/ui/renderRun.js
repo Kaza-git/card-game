@@ -228,7 +228,7 @@ function renderFogata(run) {
       <p>Lo siguiente es el jefe.</p>
       <div class="modal-choices">
         ${choice('run-rest', {}, '❤️ Descansar', `Recupera ${FOGATA_HEAL} de Compostura.`)}
-        ${upgrades ? `<div class="group-title">O mejora una carta</div>${upgrades}` : '<p class="muted">No llevas cartas con mejora.</p>'}
+        ${upgrades ? `<div class="group-title">${run.heroId === 'espadachin' ? 'O repasa una talla menor: pasa a grabar +3' : 'O mejora una carta'}</div>${upgrades}` : `<p class="muted">${run.heroId === 'espadachin' ? 'No llevas tallas menores que repasar.' : 'No llevas cartas con mejora.'}</p>`}
       </div>
     </div>`;
 }

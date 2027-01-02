@@ -327,8 +327,12 @@ export function keepOwnName(run) {
 
 // ---------- Fogata ----------
 
-/** Carta mejorada equivalente, conservando la talla si la tiene. */
+/**
+ * Qué mejora la Fogata: el Tallanombres repasa una talla menor y la deja en mayor;
+ * los otros héroes mejoran una carta.
+ */
 function getUpgrade(cardId) {
+  if (CARDS[cardId].carve?.minor) return ensureCard(`${cardId}.mayor`);
   const [baseId, mark] = cardId.split('~');
   const pair = FOGATA_UPGRADE_PRIORITY.find(([from]) => from === baseId);
   if (!pair) return null;
@@ -350,7 +354,10 @@ export function restAtFogata(run) {
 export function upgradeAtFogata(run, index) {
   const option = getUpgradeOptions(run).find((o) => o.index === index);
   if (getNode(run)?.type !== 'fogata' || !option) return false;
-  note(run, `[Fogata] Mejora ${cardName(run.deck[index])} -> ${cardName(option.upgradeId)}`);
+  const carved = CARDS[option.upgradeId].carve;
+  note(run, carved
+    ? `[Fogata] Repasa la talla de ${cardName(option.upgradeId)} (ahora +${carved.bonus})`
+    : `[Fogata] Mejora ${cardName(run.deck[index])} -> ${cardName(option.upgradeId)}`);
   run.deck[index] = option.upgradeId;
   advance(run);
   return true;

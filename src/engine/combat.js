@@ -769,7 +769,7 @@ export function playCard(state, uid, { targetIndex = null, replaceSlotUid = null
     }
     destinationPile.push(inst);
 
-    if (def.id === 'afilar' || def.id === 'afilar_plus') {
+    if (def.id === 'afilar') {
       state.doubleNextAttack = true;
       log(
         state,

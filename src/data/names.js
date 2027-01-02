@@ -86,10 +86,10 @@ export function cleanName(name) {
 }
 
 // ---------- Cartas talladas ----------
-// Su id es "<carta>~<enemigo>.<sílaba>" (más ".pagada" si viene de «Otra voz»),
+// Su id es "<carta>~<enemigo>.<sílaba>" (más ".mayor" si se paga con «Otra voz» o se repasa en la Fogata),
 // así que se puede guardar y reconstruir.
 export function carveCard(cardId, enemyId, sylKey, paid = false) {
-  return ensureCard(`${cardId.split('~')[0]}~${enemyId}.${sylKey}${paid ? '.pagada' : ''}`);
+  return ensureCard(`${cardId.split('~')[0]}~${enemyId}.${sylKey}${paid ? '.mayor' : ''}`);
 }
 
 export function ensureCard(id) {

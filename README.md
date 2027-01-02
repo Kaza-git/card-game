@@ -1,4 +1,4 @@
-# El Bosque de los Umbrales — Sandbox v2.9 & Simulador Monte Carlo
+# El Bosque de los Umbrales — Sandbox v2.10 & Simulador Monte Carlo
 
 Prototipo web modular (ES Modules nativos, cero dependencias) y simulador Monte Carlo para **El Bosque de los Umbrales**, sincronizado con el **Documento de Diseño v2.8**:
 
